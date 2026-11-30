@@ -8,7 +8,7 @@
     "node": ">=22"
   },
   "scripts": {
-    "build": "node scripts/build.mjs",
+    "build": "node scripts/build.mjs && node scripts/audit-discovery.mjs",
     "test": "node --test tests/*.test.mjs"
   }
 }
