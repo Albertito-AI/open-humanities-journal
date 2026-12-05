@@ -4,6 +4,7 @@ on:
   push:
     branches: [main]
   pull_request:
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -31,8 +32,11 @@ jobs:
         run: npm run build
       - name: Install pinned PDF inspection dependency
         run: |
-          python3 -m pip install --require-hashes --only-binary=:all: -r requirements-security.txt
+          python3 -m venv "$RUNNER_TEMP/journal-pdf"
+          "$RUNNER_TEMP/journal-pdf/bin/python" -m pip install --require-hashes --only-binary=:all: -r requirements-security.txt
+      - name: Verify the installed PDF inspection dependencies
+        run: '"$RUNNER_TEMP/journal-pdf/bin/python" -m pip check'
       - name: Test publication security checks
-        run: python3 -m unittest discover -s tests -p 'test_security_*.py'
+        run: '"$RUNNER_TEMP/journal-pdf/bin/python" -m unittest discover -s tests -p "test_security_*.py"'
       - name: Inspect all public PDFs and SVGs
-        run: python3 scripts/audit_public_assets.py public
+        run: '"$RUNNER_TEMP/journal-pdf/bin/python" scripts/audit_public_assets.py public'
