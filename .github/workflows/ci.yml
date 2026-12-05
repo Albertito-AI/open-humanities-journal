@@ -4,6 +4,7 @@ on:
   push:
     branches: [main]
   pull_request:
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -32,6 +33,8 @@ jobs:
       - name: Install pinned PDF inspection dependency
         run: |
           python3 -m pip install --require-hashes --only-binary=:all: -r requirements-security.txt
+      - name: Verify the installed PDF inspection dependencies
+        run: python3 -m pip check
       - name: Test publication security checks
         run: python3 -m unittest discover -s tests -p 'test_security_*.py'
       - name: Inspect all public PDFs and SVGs
