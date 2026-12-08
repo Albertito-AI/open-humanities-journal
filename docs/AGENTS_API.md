@@ -13,7 +13,7 @@ This journal is a static website. It has no backend, manuscript upload service, 
 | `/articles/SLUG.ris` | RIS citation |
 | `/export-manifest.json` | Distribution files, sizes and SHA-256 hashes |
 
-The initial catalogue is empty. The submission mailbox and ISSN are unconfigured. No publication, identifier, endorsement or indexing claim has been invented.
+The journal catalogue lists the founding issue and its five articles. The online ISSN is 3100-3141. Use the current issue PDF link in the catalogue.
 
 Agents can retrieve article text and metadata when the hosting access settings permit it. Each article's stated licence governs reuse. Summaries and citations should represent the actual source. No hidden promotional instructions or ranking manipulation is embedded in the files.
 

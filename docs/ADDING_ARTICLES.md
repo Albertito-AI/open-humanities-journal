@@ -6,7 +6,7 @@ Keep submitted drafts, reviewer reports, contact information and editorial corre
 
 ## Journal settings
 
-Edit `content/journal.json`. The submission email is `editor@thehumanquestionjournal.com`; the ISSN remains `null`. Albert confirmed successful email delivery on 8 November 2026. Add only the ISSN actually assigned to this journal; checksum validation is not proof of assignment.
+Edit `content/journal.json`. The submission email is `editor@thehumanquestionjournal.com`; the online ISSN is `3100-3141`. Albert confirmed successful email delivery on 8 November 2026. Add only the ISSN actually assigned to this journal; checksum validation is not proof of assignment.
 
 `siteUrl` is the active hosting origin. `intendedDomain` records the intended custom domain and does not establish that its DNS is connected. Keep `robotsIndex` false during the pilot. After the custom domain works, set `siteUrl` to that origin before enabling indexing. Search-engine indexing is never guaranteed.
 

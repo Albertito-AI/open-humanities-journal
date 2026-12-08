@@ -89,6 +89,18 @@ class PublicAssetSecurity(unittest.TestCase):
         with self.assertRaises(ValueError):
             audit.audit_file(self.pdf(lambda w: w.add_attachment('fixture.txt', b'benign test fixture')))
 
+    def test_credentials_label_does_not_authorise_an_attachment(self):
+        with self.assertRaisesRegex(ValueError, 'active content|unsupported interactive'):
+            audit.audit_file(self.pdf(lambda w: w.add_attachment('Content Credentials', b'fixture')))
+
+    def test_modified_issue_cannot_reuse_the_provenance_exception(self):
+        issue = (Path(__file__).resolve().parents[1] / 'public/issues/2026-number-1'
+                 / 'THQ_2026_Number_1_Final_ISSN_3100-3141.pdf')
+        changed = self.root / issue.name
+        changed.write_bytes(issue.read_bytes() + b'\n')
+        with self.assertRaisesRegex(ValueError, 'active content|unsupported interactive'):
+            audit.audit_file(changed)
+
     def test_encrypted_pdf_is_rejected(self):
         with self.assertRaises(ValueError):
             audit.audit_file(self.pdf(lambda w: w.encrypt('test-fixture-only')))

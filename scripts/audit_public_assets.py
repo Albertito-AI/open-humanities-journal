@@ -6,6 +6,8 @@ child process so a malformed document cannot indefinitely block CI.
 """
 from pathlib import Path
 import argparse
+from hashlib import sha256
+from io import BytesIO
 import subprocess
 import sys
 import xml.etree.ElementTree as ET
@@ -53,10 +55,33 @@ def audit_marked_content(stream, reader):
     if nesting:
         raise ValueError('unclosed PDF marked content')
 
+# The editor's December issue carries one C2PA provenance record. Pin both
+# the publication and its decoded manifest. No general trust in labels, file
+# extensions, signatures, or other attachments is implied.
+ISSUE_SHA256 = '6191efeaefefce9156d4d2c58ca7e034bbb886d4bb8f7b146f28cdbc68b36927'
+MANIFEST_SHA256 = '97a2e98ca1db61d5454d6e4499a85192a7edcdeffa0a0d565f0272d9507f7e0e'
+
+def reviewed_provenance(reader, data):
+    if sha256(data).hexdigest() != ISSUE_SHA256:
+        return {}
+    names = reader.root_object['/Names']
+    label, ref = names['/EmbeddedFiles']['/Names']
+    spec = ref.get_object()
+    stream = spec['/EF']['/F']
+    if (label != 'Content Credentials' or spec.get('/AFRelationship') != '/C2PA_Manifest'
+            or stream.get('/Type') != '/EmbeddedFile' or stream.get('/Subtype') != '/application/c2pa'
+            or sha256(stream.get_data()).hexdigest() != MANIFEST_SHA256):
+        raise ValueError('unexpected issue provenance record')
+    # Permit only the named properties of these three exact objects. Continue
+    # traversing their children and applying all other active-content checks.
+    return {id(names): '/EmbeddedFiles', id(spec): '/EF', id(stream): '/EmbeddedFile'}
+
 def audit_pdf(path):
-    reader = PdfReader(path, strict=True)
+    data = path.read_bytes()
+    reader = PdfReader(BytesIO(data), strict=True)
     if reader.is_encrypted:
         raise ValueError('encrypted PDFs cannot be inspected')
+    provenance = reviewed_provenance(reader, data)
     seen, stack, count = set(), [(reader.trailer, 0)], 0
     while stack:
         obj, depth = stack.pop()
@@ -70,9 +95,11 @@ def audit_pdf(path):
             seen.add(key)
             stack.append((obj.get_object(), depth + 1))
         elif isinstance(obj, DictionaryObject):
-            if FORBIDDEN_KEYS.intersection(obj.keys()):
+            allowed = provenance.get(id(obj))
+            if FORBIDDEN_KEYS.intersection(obj.keys()) - {allowed}:
                 raise ValueError('active content, embedded files or interactive forms in PDF')
-            if str(obj.get('/Type', '')) in FORBIDDEN_TYPES or str(obj.get('/Subtype', '')) in FORBIDDEN_TYPES:
+            if ((str(obj.get('/Type', '')) in FORBIDDEN_TYPES and allowed != '/EmbeddedFile')
+                    or str(obj.get('/Subtype', '')) in FORBIDDEN_TYPES):
                 raise ValueError('unsupported interactive PDF object')
             # /S also occurs in structural dictionaries; treat it as an action
             # only when its value names an action, or /Type explicitly says so.
