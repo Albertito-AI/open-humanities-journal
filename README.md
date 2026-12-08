@@ -16,9 +16,9 @@ The journal's process takes place by email: **submission → desk decision → p
 
 ## The founding issue is available
 
-**[Read 2026, Number 1 on the journal website](https://thehumanquestionjournal.com/issues/2026-number-1/)** · [Complete issue PDF](https://thehumanquestionjournal.com/issues/2026-number-1/THQ_2026_Number_1_Complete_Issue_corrected_20261113.pdf)
+**[Read 2026, Number 1 on the journal website](https://thehumanquestionjournal.com/issues/2026-number-1/)** · [Complete issue PDF](https://thehumanquestionjournal.com/issues/2026-number-1/THQ_2026_Number_1_Final_ISSN_3100-3141.pdf)
 
-Published **9 November 2026** by **The Human Question Project**, the first issue contains five articles:
+Published **9 November 2026** in Singapore by **Tan Sin Hon Albert** under the imprint **The Human Question Project**, the first issue contains five articles:
 
 | Author | Article | Pages |
 | --- | --- | --- |
@@ -36,7 +36,7 @@ The website is live at [thehumanquestionjournal.com](https://thehumanquestionjou
 
 The editorial address is [editor@thehumanquestionjournal.com](mailto:editor@thehumanquestionjournal.com). Albert confirmed a successful delivery test on 8 November 2026 and authorised publication of the address. Cloudflare Email Routing forwards incoming messages to the editor’s existing inbox; outgoing mail from this address has not been verified.
 
-The editor supplied and authorised release of the complete first issue on 12 November 2026. The issue carries its stated publication date of 9 November 2026. ISSN and DOI applications remain pending; no unassigned identifiers or unverified indexing claims are displayed.
+The editor supplied and authorised release of the complete first issue on 12 November 2026. The issue carries its stated publication date of 9 November 2026. The 8 December 2026 edition carries online ISSN **3100-3141**. Both earlier issue download addresses point to this edition. No DOI is claimed.
 
 ## Build and preview
 

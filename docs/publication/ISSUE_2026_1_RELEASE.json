@@ -3,13 +3,13 @@
   "publicationDate": "2026-11-09",
   "releasePrepared": "2026-11-12",
   "canonicalUrl": "https://thehumanquestionjournal.com/issues/2026-number-1/",
-  "publisher": "The Human Question Project",
+  "publisher": "Tan Sin Hon Albert",
   "articleCount": 5,
   "pageRange": "1–58",
-  "issn": null,
+  "issn": "3100-3141",
   "doi": null,
-  "source": "Editor-supplied final complete issue with artistic cover",
-  "distributionNote": "Article 4 opening-page PDF syntax repaired by escaping parentheses in a marked-content tag. All vector text, 161 article links, issue bookmarks, page labels and page content retained. Published downloads use new corrected filenames; obsolete download routes redirect to the replacements.",
+  "source": "Editor-supplied complete issue with online ISSN",
+  "distributionNote": "The complete issue is reproduced byte for byte. Both previous complete-issue URLs redirect to the ISSN edition. The five individual article files remain unchanged.",
   "files": [
     {
       "path": "public/articles/THQ_2026_ed1_Article_1.pdf",
@@ -37,14 +37,14 @@
       "sha256": "dec6ec48a78fbb43729142a0d6d654d8f82e6033c5f764b42451decd9bfa2fb6"
     },
     {
-      "path": "public/issues/2026-number-1/THQ_2026_Number_1_Complete_Issue_corrected_20261113.pdf",
-      "bytes": 5240230,
-      "sha256": "eee90fa069552eff5ffcf94b65f116fe63143715bfd62bcacfd9e25a1a7d761f"
+      "path": "public/issues/2026-number-1/THQ_2026_Number_1_Final_ISSN_3100-3141.pdf",
+      "bytes": 6154522,
+      "sha256": "6191efeaefefce9156d4d2c58ca7e034bbb886d4bb8f7b146f28cdbc68b36927"
     },
     {
       "path": "public/issues/2026-number-1/cover.jpg",
-      "bytes": 92362,
-      "sha256": "dc16c9f41a67669254d8b5002f5be3a2913cce6debeb2fe40e26be24f6a72c8f"
+      "bytes": 135303,
+      "sha256": "b473656c25bdad6245fe95a83f3b8d3a34973da77ff899dd5a558264a981f807"
     }
   ],
   "lastCorrectionDate": "2026-11-13",
@@ -55,5 +55,7 @@
       "note": "Terence Chia Qi Han’s affiliation corrected to Director, Pro-Link Insurance Agency, Singapore in the article PDF, complete issue and article metadata. Scholarly content and pagination unchanged."
     }
   ],
-  "formattingCorrectionDate": "2026-11-13"
+  "formattingCorrectionDate": "2026-11-13",
+  "imprint": "The Human Question Project",
+  "issnEditionDate": "2026-12-08"
 }

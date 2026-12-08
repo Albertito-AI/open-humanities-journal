@@ -376,6 +376,10 @@ test('RSS preserves publication dates, individual authors, rights and stable lin
 
 test('RSS is advertised on every page template and published with its MIME type and manifest entry', async t => {
   const f = await fixture(t, true);
+  const founding = { ...issue, slug: '2026-number-1', pdf: '/issues/2026-number-1/final.pdf' };
+  await mkdir(join(f.publicDir, 'issues', founding.slug), { recursive: true });
+  await writeFile(join(f.publicDir, founding.pdf), '%PDF-1.4\nSynthetic issue fixture\n%%EOF');
+  await writeFile(join(f.rootDir, 'content/issues.json'), JSON.stringify([issue, founding]));
   for (const name of ['index.html', 'call-for-papers.html']) {
     await writeFile(join(f.rootDir, 'src', name), await readFile(new URL('../src/' + name, import.meta.url)));
   }
@@ -389,4 +393,22 @@ test('RSS is advertised on every page template and published with its MIME type 
   const manifest = JSON.parse(await readFile(join(result.outputDirectory, 'export-manifest.json'), 'utf8'));
   assert.ok(manifest.files.some(file => file.path === 'rss.xml'));
   assert.ok(manifest.files.some(file => file.path === 'articles/human-institutions/human-institutions.pdf'));
+});
+
+
+test('online ISSN appears in the issue, article and citation downloads', async t => {
+  const f = await fixture(t, true);
+  await writeFile(join(f.rootDir, 'content/journal.json'), JSON.stringify({
+    ...journal, issn: '3100-3141', publisherType: 'Person', publisher: 'Test Publisher'
+  }));
+  const { outputDirectory } = await buildProject(f);
+  const read = path => readFile(join(outputDirectory, path), 'utf8');
+  const articlePath = 'articles/human-institutions';
+  const html = await read(articlePath + '/index.html');
+  assert.ok(html.includes('ISSN 3100-3141 (Online)'));
+  assert.ok(html.includes('name="citation_issn" content="3100-3141"'));
+  assert.ok((await read(`issues/${issue.slug}/index.html`)).includes('ISSN 3100-3141 (Online)'));
+  assert.ok((await read(articlePath + '.ris')).includes('SN  - 3100-3141\r\n'));
+  assert.ok((await read(articlePath + '.bib')).includes('issn = {3100-3141}'));
+  assert.equal(JSON.parse(await read(articlePath + '.json')).publisher['@type'], 'Person');
 });

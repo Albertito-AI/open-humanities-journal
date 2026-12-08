@@ -9,17 +9,19 @@
   "siteUrl": "https://thehumanquestionjournal.com",
   "intendedDomain": "https://thehumanquestionjournal.com",
   "submissionEmail": "editor@thehumanquestionjournal.com",
-  "issn": null,
+  "issn": "3100-3141",
   "language": "en-GB",
   "stage": "published",
   "robotsIndex": true,
   "editorInChief": "Albert Tan Sin Hon",
   "president": "Albert Tan Sin Hon",
-  "publisher": "The Human Question Project",
+  "publisher": "Tan Sin Hon Albert",
   "currentCall": {
     "issue": "Second issue",
     "editorialQuestion": "Who gets to correct the record?",
     "submissionBasis": "rolling",
     "fieldTrialGuide": "https://github.com/Albertito-AI/Albertito-AI/tree/main/teaching/human-agent-field-trials"
-  }
+  },
+  "publisherType": "Person",
+  "imprint": "The Human Question Project"
 }
