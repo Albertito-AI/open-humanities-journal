@@ -1,0 +1,10 @@
+{
+  "project": "open-humanities-journal",
+  "sources": [
+    "README.md",
+    "docs/AGENTS_API.md",
+    "docs/ADDING_ARTICLES.md",
+    "docs/EDITORIAL_MODEL.md"
+  ],
+  "sample_query": "article pages"
+}
