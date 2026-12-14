@@ -2,6 +2,7 @@ import importlib.util
 from pathlib import Path
 import tempfile
 import unittest
+from unittest.mock import patch
 from pypdf import PdfWriter
 from pypdf.generic import (NameObject, DictionaryObject, TextStringObject,
                            DecodedStreamObject, ArrayObject, NumberObject)
@@ -128,3 +129,48 @@ class PublicAssetSecurity(unittest.TestCase):
     def test_editable_downloads_rejected(self):
         path = self.root / 'guide.docx'; path.write_bytes(b'fixture')
         with self.assertRaises(ValueError): audit.audit_file(path)
+
+    def test_svg_processing_and_reference_rules(self):
+        path = self.root / 'logo.svg'
+        for source in [
+            '<!DOCTYPE svg><svg/>',
+            '<?xml-stylesheet href="theme.css"?><svg/>',
+            '<svg xmlns="urn:other"/>',
+            '<svg xml:base="https://example.org/"><use href="#figure"/></svg>',
+            '<svg><path fill="url(#paint) url(https://example.org/colour)"/></svg>',
+        ]:
+            for encoding in ('utf-8', 'utf-16'):
+                with self.subTest(source=source, encoding=encoding), self.assertRaises(ValueError):
+                    path.write_bytes(source.encode(encoding))
+                    audit.audit_file(path)
+        path.write_text('<svg><path fill="url(#paint)"/><use href="#figure"/></svg>')
+        audit.audit_file(path)
+
+    def test_empty_missing_and_non_directory_roots_fail(self):
+        with self.assertRaisesRegex(ValueError, 'no files'):
+            audit.audit_tree(self.root)
+        with self.assertRaises(FileNotFoundError):
+            audit.audit_tree(self.root / 'missing')
+        with self.assertRaisesRegex(ValueError, 'directory'):
+            audit.audit_tree(self.pdf())
+
+    def test_all_nested_files_are_inspected_and_read_errors_propagate(self):
+        subdir = self.root / 'icons'
+        subdir.mkdir()
+        (subdir / 'mark.svg').write_text('<svg/>')
+        self.pdf()
+        self.assertEqual(audit.audit_tree(self.root), 2)
+        with patch.object(Path, 'iterdir', side_effect=PermissionError):
+            with self.assertRaises(PermissionError):
+                audit.audit_tree(self.root)
+
+    def test_symlinked_tree_and_nested_directory_fail(self):
+        (self.root / 'icons').mkdir()
+        link = self.root / 'linked'
+        try:
+            link.symlink_to(self.root / 'icons', target_is_directory=True)
+        except OSError:
+            self.skipTest('Directory symlinks unavailable')
+        for root in (link, self.root):
+            with self.subTest(root=root), self.assertRaises(ValueError):
+                audit.audit_tree(root)
