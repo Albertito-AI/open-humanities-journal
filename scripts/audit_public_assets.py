@@ -8,6 +8,8 @@ from pathlib import Path
 import argparse
 from hashlib import sha256
 from io import BytesIO
+import re
+import stat
 import subprocess
 import sys
 import xml.etree.ElementTree as ET
@@ -123,21 +125,33 @@ def audit_pdf(path):
             # A page's stream array is one logical stream; tags may span entries.
             audit_marked_content(page['/Contents'], reader)
 
-def audit_svg(path):
-    data = path.read_bytes()
-    if b'<!DOCTYPE' in data.upper() or b'<!ENTITY' in data.upper():
+class StaticSVGBuilder(ET.TreeBuilder):
+    """Apply XML policy after decoding, including UTF-16 documents."""
+
+    def doctype(self, name, pubid, system):
         raise ValueError('SVG document types/entities are prohibited')
-    root = ET.fromstring(data)
+
+    def pi(self, target, text):
+        raise ValueError('SVG processing instructions are prohibited')
+
+
+def audit_svg(path):
+    root = ET.fromstring(path.read_bytes(), parser=ET.XMLParser(target=StaticSVGBuilder()))
+    namespace = '{http://www.w3.org/2000/svg}'
+    if root.tag not in {'svg', namespace + 'svg'}:
+        raise ValueError('expected an SVG root')
     for node in root.iter():
-        if node.tag.rsplit('}', 1)[-1] not in SAFE_SVG:
+        if node.tag.removeprefix(namespace) not in SAFE_SVG:
             raise ValueError('unsupported or active SVG element')
         for name, value in node.attrib.items():
+            if name == '{http://www.w3.org/XML/1998/namespace}base':
+                raise ValueError('SVG base URLs are prohibited')
             name = name.rsplit('}', 1)[-1].lower()
             if name.startswith('on') or name == 'style':
                 raise ValueError('SVG event handlers and inline CSS are prohibited')
             if name in {'href', 'src'} and not value.startswith('#'):
                 raise ValueError('SVG external references are prohibited')
-            if 'url(' in value.lower() and not value.startswith('url(#'):
+            if 'url(' in value.lower() and not re.fullmatch(r'url\(#[\w.:-]+\)', value):
                 raise ValueError('SVG external paint reference is prohibited')
 
 def audit_file(path):
@@ -153,6 +167,28 @@ def audit_file(path):
     elif suffix in {'.docx', '.doc', '.docm', '.zip', '.html', '.js', '.css'}:
         raise ValueError('editable, archived or executable public asset prohibited')
 
+def audit_tree(root):
+    """Inspect a complete asset tree or fail, including on directory read errors."""
+    if not stat.S_ISDIR(root.lstat().st_mode):
+        raise ValueError('expected a non-symlink asset directory')
+    pending = [root]
+    count = 0
+    while pending:
+        for path in sorted(pending.pop().iterdir()):
+            mode = path.lstat().st_mode
+            if stat.S_ISDIR(mode):
+                pending.append(path)
+            elif stat.S_ISREG(mode):
+                subprocess.run([sys.executable, __file__, '--single', '--', str(path)],
+                               check=True, timeout=20, stdout=subprocess.DEVNULL)
+                count += 1
+            else:
+                raise ValueError('symbolic links and special files are prohibited')
+    if not count:
+        raise ValueError('asset directory contains no files')
+    return count
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('path', type=Path)
@@ -167,15 +203,7 @@ def main():
             pass  # CI uses Linux; other platforms retain the parent timeout.
         audit_file(args.path)
         return
-    count = 0
-    for path in sorted(args.path.rglob('*')):
-        if path.is_symlink():
-            raise ValueError('symbolic links are prohibited')
-        if path.is_file():
-            # No shell, no network, 20 seconds per file, 100 MB file-size ceiling.
-            subprocess.run([sys.executable, __file__, '--single', str(path)], check=True, timeout=20,
-                           stdout=subprocess.DEVNULL)
-            count += 1
+    count = audit_tree(args.path)
     print(f'Inspected {count} public files; PDF/SVG active-content checks passed.')
 
 if __name__ == '__main__':
