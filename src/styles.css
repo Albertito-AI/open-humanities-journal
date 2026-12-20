@@ -193,3 +193,4 @@
 .article-card .article-doi,.issue-item-links .article-doi{font:13px/1.65 var(--sans);align-self:flex-start}
 .issue-item-links .article-doi{border:0}
 .issue-item-links{row-gap:10px}
+.search-box input:focus-visible{outline:3px solid var(--accent);outline-offset:4px}
