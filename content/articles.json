@@ -22,7 +22,13 @@
     "licence": "CC-BY-NC-ND-4.0",
     "issueSlug": "2026-number-1",
     "pages": "1–14",
-    "doi": null
+    "doi": "10.84197/yrncmbjhfs",
+    "authorNameParts": [
+      {
+        "givenName": "Shuyin",
+        "familyName": "Ong"
+      }
+    ]
   },
   {
     "slug": "equal-standing-and-social-power",
@@ -47,7 +53,13 @@
     "licence": "CC-BY-NC-ND-4.0",
     "issueSlug": "2026-number-1",
     "pages": "15–24",
-    "doi": null
+    "doi": "10.84197/aax9hp3uw5",
+    "authorNameParts": [
+      {
+        "givenName": "Izhar",
+        "familyName": "Ahmed"
+      }
+    ]
   },
   {
     "slug": "authority-to-settle",
@@ -72,9 +84,15 @@
     "licence": "CC-BY-NC-ND-4.0",
     "issueSlug": "2026-number-1",
     "pages": "25–36",
-    "doi": null,
+    "doi": "10.84197/5zvy8qdemb",
     "affiliations": [
       "Faculty of Law, University of Groningen"
+    ],
+    "authorNameParts": [
+      {
+        "givenName": "Sin Hon Albert",
+        "familyName": "Tan"
+      }
     ]
   },
   {
@@ -100,7 +118,7 @@
     "licence": "CC-BY-NC-ND-4.0",
     "issueSlug": "2026-number-1",
     "pages": "37–47",
-    "doi": null,
+    "doi": "10.84197/g323hda2bh",
     "affiliations": [
       "Pro-Link Insurance Agency, Singapore"
     ],
@@ -110,7 +128,13 @@
     "correction": {
       "date": "2026-11-13",
       "note": "Terence Chia Qi Han’s affiliation is Director, Pro-Link Insurance Agency, Singapore. A first-page PDF rendering defect was corrected on 13 November 2026 in the article and complete issue. The article’s scholarly content and pagination are unchanged."
-    }
+    },
+    "authorNameParts": [
+      {
+        "givenName": "Terence Qi Han",
+        "familyName": "Chia"
+      }
+    ]
   },
   {
     "slug": "teaching-legal-reasoning-generative-ai-thailand",
@@ -135,9 +159,15 @@
     "licence": "CC-BY-NC-ND-4.0",
     "issueSlug": "2026-number-1",
     "pages": "48–58",
-    "doi": null,
+    "doi": "10.84197/a5hveagkkj",
     "affiliations": [
       "Faculty of Law, Prince of Songkla University, Thailand"
+    ],
+    "authorNameParts": [
+      {
+        "givenName": "Panupong",
+        "familyName": "Chalermsin"
+      }
     ]
   }
 ]

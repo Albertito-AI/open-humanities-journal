@@ -412,3 +412,41 @@ test('online ISSN appears in the issue, article and citation downloads', async t
   assert.ok((await read(articlePath + '.bib')).includes('issn = {3100-3141}'));
   assert.equal(JSON.parse(await read(articlePath + '.json')).publisher['@type'], 'Person');
 });
+
+test('article DOI and registered names agree across the pages, feed and citation files', async t => {
+  const f = await fixture(t, true);
+  const doi = '10.1234/a1b2c3', resolver = 'https://doi.org/' + doi;
+  const parts = { givenName: 'Bo', familyName: 'Li' };
+  const source = { ...article, authors: ['Li Bo'], authorNameParts: [parts], doi };
+  await writeFile(join(f.rootDir, 'content/articles.json'), JSON.stringify([source]));
+  const { outputDirectory } = await buildProject(f);
+  const read = path => readFile(join(outputDirectory, path), 'utf8');
+  const base = 'articles/' + source.slug;
+  const html = await read(base + '/index.html');
+  assert.ok(html.includes(`name="citation_doi" content="${doi}"`));
+  for (const page of [html, await read('issues/' + issue.slug + '/index.html')]) {
+    assert.ok(page.includes(`href="${resolver}">${resolver}</a>`));
+  }
+  const metadata = JSON.parse(await read(base + '.json'));
+  assert.equal(metadata.sameAs, resolver);
+  assert.equal(metadata.identifier.value, doi);
+  assert.equal(metadata.author[0].name, 'Li Bo');
+  assert.equal(metadata.author[0].familyName, parts.familyName);
+  assert.deepEqual(JSON.parse(html.match(/<script type="application\/ld\+json">(.*?)<\/script>/)[1]), metadata);
+  const bib = await read(base + '.bib'), ris = await read(base + '.ris');
+  assert.ok(bib.includes(`doi = {${doi}}`));
+  assert.ok(bib.includes('author = {Li, Bo}'));
+  assert.ok(ris.includes(`DO  - ${doi}\r\n`));
+  assert.ok(ris.includes('AU  - Li, Bo\r\n'));
+  assert.ok((await read('rss.xml')).includes(`<dc:identifier>${resolver}</dc:identifier>`));
+  assert.equal(JSON.parse(await read('catalogue.json')).articles[0].doi, doi);
+});
+
+test('a DOI cannot silently be reused across two papers', async t => {
+  const f = await fixture(t, true);
+  const first = { ...article, doi: '10.1234/a1b2c3' };
+  const second = { ...article, slug: 'different', pdf: '/articles/different.pdf', doi: first.doi.toUpperCase() };
+  await writeFile(join(f.publicDir, 'articles/different.pdf'), '%PDF-1.4\nTest only\n%%EOF');
+  await writeFile(join(f.rootDir, 'content/articles.json'), JSON.stringify([first, second]));
+  await assert.rejects(buildProject(f), /Duplicate article DOI/);
+});

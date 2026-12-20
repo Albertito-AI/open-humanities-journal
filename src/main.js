@@ -55,13 +55,13 @@ function renderArchive() {
   }
   const query = $('#archive-search').value.trim().toLocaleLowerCase('en-GB');
   const results = $('#archive-results');
-  const visible = articles.filter(article => [article.title, article.abstract, authorNames(article).join(' '), Array.isArray(article.keywords) ? article.keywords.join(' ') : ''].join(' ').toLocaleLowerCase('en-GB').includes(query));
+  const visible = articles.filter(article => [article.title, article.abstract, article.doi ? `https://doi.org/${article.doi}` : '', authorNames(article).join(' '), Array.isArray(article.keywords) ? article.keywords.join(' ') : ''].join(' ').toLocaleLowerCase('en-GB').includes(query));
   $('#archive-count').textContent = articles.length ? `${visible.length} OF ${articles.length} PUBLISHED ${articles.length === 1 ? 'ARTICLE' : 'ARTICLES'}` : 'PUBLISHED ARTICLES';
   results.replaceChildren();
   if (!visible.length) {
     const empty = make('div', 'empty-state');
     empty.append(make('h2', '', query ? 'No matching articles.' : 'No articles are available in this catalogue.'));
-    empty.append(make('p', '', query ? 'Try another title, author name or keyword.' : 'Please visit the issue page or contact the editor if the catalogue is unavailable.'));
+    empty.append(make('p', '', query ? 'Try another title, author name, DOI or keyword.' : 'Please visit the issue page or contact the editor if the catalogue is unavailable.'));
     if (query) {
       const clear = make('button', 'button button-secondary', 'Clear search');
       clear.type = 'button'; clear.addEventListener('click', () => { $('#archive-search').value = ''; renderArchive(); $('#archive-search').focus(); });
@@ -79,6 +79,12 @@ function renderArchive() {
     card.append(make('span', 'article-label', article.issueTitle || 'Research article'));
     const heading = make('h3');const permalink = make('a', '', article.title);permalink.href = `/articles/${slug}/`;heading.append(permalink);card.append(heading);
     card.append(make('p', 'article-authors', authorNames(article).join(' · ')));
+    if (typeof article.doi === 'string' && /^10\.\d{4,9}\/[^\s]+$/.test(article.doi)) {
+      const url = `https://doi.org/${article.doi}`;
+      const doi = make('a', 'article-doi', url);
+      doi.href = url;
+      card.append(doi);
+    }
     card.append(make('p', 'article-abstract', article.abstract || ''));
     const bottom = make('div', 'article-bottom');
     const published = article.publishedDate || article.publishedAt;

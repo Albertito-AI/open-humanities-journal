@@ -13,7 +13,7 @@ This is a static website with no author accounts, upload endpoint, database or m
 - Browser assets have content-derived filenames. Build failures leave the preceding distribution intact.
 - Validation has a read-only GitHub token and no persisted checkout credentials. Actions and the existing maintenance workflow are pinned to commit hashes. Dependabot proposes updates; merging remains a reviewed operation.
 
-The only permitted embedded data is the reviewed Content Credentials record in the 8 December 2026 file for the first issue. The auditor pins the SHA-256 digests of both the complete PDF and its decoded C2PA manifest. All other checks still apply. A changed file or a matching label alone cannot qualify.
+The only permitted embedded data is the reviewed Content Credentials record from the 8 December 2026 first issue, preserved in the 20 December DOI edition. The original credential applies to the earlier revision. The auditor pins the SHA-256 digests of both the complete PDF and its decoded C2PA manifest. All other checks still apply. A changed file or a matching label alone cannot qualify.
 
 Run `npm test`, `npm run build`, then install `requirements-security.txt` with `pip --require-hashes --only-binary=:all:` in a virtual environment and run `python -m unittest discover -s tests -p 'test_security_*.py'` and `python scripts/audit_public_assets.py public` before publication. Keep the GitHub `check` status required on the production branch.
 

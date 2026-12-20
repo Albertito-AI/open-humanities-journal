@@ -185,3 +185,12 @@
 .site-footer>.professional-contact{max-width:1400px;margin:0 auto;padding:20px 0;border-top:1px solid #456354;color:#cbd5c8}
 .cfp-footer{flex-wrap:wrap}
 .cfp-footer .professional-contact{flex-basis:100%;margin:0;font:14px/1.6 var(--sans);color:#cbd5c8}
+
+/* Persistent article links stay readable on narrow screens and in print. */
+.article-doi{display:inline-block;max-width:100%;overflow-wrap:anywhere;color:var(--ink);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.22em;line-height:1.65}
+.article-doi:hover,.article-doi:focus-visible{color:var(--accent)}
+.article-permalink{margin:14px 0 0}
+.article-card .article-doi,.issue-item-links .article-doi{font:13px/1.65 var(--sans);align-self:flex-start}
+.issue-item-links .article-doi{border:0}
+.issue-item-links{row-gap:10px}
+.search-box input:focus-visible{outline:3px solid var(--accent);outline-offset:4px}
