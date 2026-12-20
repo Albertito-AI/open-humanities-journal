@@ -9,12 +9,12 @@
   "issn": "3100-3141",
   "doi": null,
   "source": "Editor-supplied complete issue with online ISSN",
-  "distributionNote": "This edition adds five registered DOI links to the contents and article opening pages. It preserves the original pagination and restores the hyperlinks on page 37 from the individual PDF. The earlier download addresses still resolve to this edition.",
+  "distributionNote": "This edition adds five registered DOI links to the contents and article opening pages. It preserves the original pagination and restores the hyperlinks on page 37 from the individual PDF. The earlier download addresses still resolve to this edition. On 20 December 2026, the link in footnote 5 on page 3 was directed to a dated source note after the original ASIC PDF became unavailable. The printed reference remains unchanged.",
   "files": [
     {
       "path": "public/articles/THQ_2026_ed1_Article_1.pdf",
-      "bytes": 460445,
-      "sha256": "b12401fe0dbea4e18b159b74f6913c4a737c5954d9f215683447f06e2e221ead",
+      "bytes": 460832,
+      "sha256": "10cbe80b5e174c695d62a9921b5aad30d13fecdbf896ddad27faec01698926c0",
       "doi": "10.84197/yrncmbjhfs"
     },
     {
@@ -43,8 +43,8 @@
     },
     {
       "path": "public/issues/2026-number-1/THQ_2026_Number_1_Final_ISSN_3100-3141.pdf",
-      "bytes": 6181520,
-      "sha256": "59ae25d990fa527725256e290055f04a6d27ddc7c144e5b364460c99c290701b"
+      "bytes": 6182193,
+      "sha256": "c9dce8313bea278ab03570dfcdb324102420588985afe91fd7940e284ffea66f"
     },
     {
       "path": "public/issues/2026-number-1/cover.jpg",
