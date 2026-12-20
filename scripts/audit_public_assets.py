@@ -60,7 +60,7 @@ def audit_marked_content(stream, reader):
 # The editor's December issue carries one C2PA provenance record. Pin both
 # the publication and its decoded manifest. No general trust in labels, file
 # extensions, signatures, or other attachments is implied.
-ISSUE_SHA256 = '59ae25d990fa527725256e290055f04a6d27ddc7c144e5b364460c99c290701b'
+ISSUE_SHA256 = 'c9dce8313bea278ab03570dfcdb324102420588985afe91fd7940e284ffea66f'
 MANIFEST_SHA256 = '97a2e98ca1db61d5454d6e4499a85192a7edcdeffa0a0d565f0272d9507f7e0e'
 
 def reviewed_provenance(reader, data):
