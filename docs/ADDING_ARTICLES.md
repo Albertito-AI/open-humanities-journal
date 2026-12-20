@@ -36,6 +36,7 @@ Add an object to `content/articles.json`:
 | `slug` | Unique lowercase article identifier separated by hyphens |
 | `title` | Complete published title |
 | `authors` | Array of published author names, in the agreed order |
+| `authorNameParts` | Optional array of `givenName` and `familyName` objects in byline order. Use confirmed names from the registration for citation exports. |
 | `abstract` | Final abstract as plain text |
 | `keywords` | Array of keywords; may be empty |
 | `pdf` | `/articles/FILENAME.pdf`, matching the file in `public/articles/` |

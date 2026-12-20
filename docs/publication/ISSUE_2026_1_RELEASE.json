@@ -9,37 +9,42 @@
   "issn": "3100-3141",
   "doi": null,
   "source": "Editor-supplied complete issue with online ISSN",
-  "distributionNote": "The complete issue is reproduced byte for byte. Both previous complete-issue URLs redirect to the ISSN edition. The five individual article files remain unchanged.",
+  "distributionNote": "This edition adds five registered DOI links to the contents and article opening pages. It preserves the original pagination and restores the hyperlinks on page 37 from the individual PDF. The earlier download addresses still resolve to this edition.",
   "files": [
     {
       "path": "public/articles/THQ_2026_ed1_Article_1.pdf",
-      "bytes": 446225,
-      "sha256": "ecfbe2860587ebfcb37a64fe57a910fcc751067ffb097ba3d144c4270cde6733"
+      "bytes": 460445,
+      "sha256": "b12401fe0dbea4e18b159b74f6913c4a737c5954d9f215683447f06e2e221ead",
+      "doi": "10.84197/yrncmbjhfs"
     },
     {
       "path": "public/articles/THQ_2026_ed1_Article_2.pdf",
-      "bytes": 401904,
-      "sha256": "af57e450fd918883f7ac52eb3b2b22494b8290bb748718d577394f9d214f056f"
+      "bytes": 415996,
+      "sha256": "b8f98ccf2cf279197d04f3f108602479c584e9739942449bc0627260cc250685",
+      "doi": "10.84197/aax9hp3uw5"
     },
     {
       "path": "public/articles/THQ_2026_ed1_Article_3.pdf",
-      "bytes": 643200,
-      "sha256": "220ad2699d39dc344e8cf8426d37ccf505d2c2bbcca2380b02d4303f7018367e"
+      "bytes": 657468,
+      "sha256": "8a74ee08ce94fc773658bd39eef48d6a118d938461970779873dbdaca1eab734",
+      "doi": "10.84197/5zvy8qdemb"
     },
     {
       "path": "public/articles/THQ_2026_ed1_Article_4_corrected_20261113.pdf",
-      "bytes": 888004,
-      "sha256": "f527a5f4eda37c2ee89fee7e87321add65def8d124989a77905d14f74ed28187"
+      "bytes": 902624,
+      "sha256": "c8dd2528d291a897f68b502e16feced326cc980d5e92b7741e74149291f887ab",
+      "doi": "10.84197/g323hda2bh"
     },
     {
       "path": "public/articles/THQ_2026_ed1_Article_5.pdf",
-      "bytes": 638032,
-      "sha256": "dec6ec48a78fbb43729142a0d6d654d8f82e6033c5f764b42451decd9bfa2fb6"
+      "bytes": 652252,
+      "sha256": "194ed0bb2cfabd0ade1465ecbcfe3967abdf9411f5f3fba1a43684ed232049ca",
+      "doi": "10.84197/a5hveagkkj"
     },
     {
       "path": "public/issues/2026-number-1/THQ_2026_Number_1_Final_ISSN_3100-3141.pdf",
-      "bytes": 6154522,
-      "sha256": "6191efeaefefce9156d4d2c58ca7e034bbb886d4bb8f7b146f28cdbc68b36927"
+      "bytes": 6181520,
+      "sha256": "59ae25d990fa527725256e290055f04a6d27ddc7c144e5b364460c99c290701b"
     },
     {
       "path": "public/issues/2026-number-1/cover.jpg",
@@ -57,5 +62,7 @@
   ],
   "formattingCorrectionDate": "2026-11-13",
   "imprint": "The Human Question Project",
-  "issnEditionDate": "2026-12-08"
+  "issnEditionDate": "2026-12-08",
+  "doiEditionDate": "2026-12-20",
+  "issnEditionSHA256": "6191efeaefefce9156d4d2c58ca7e034bbb886d4bb8f7b146f28cdbc68b36927"
 }
