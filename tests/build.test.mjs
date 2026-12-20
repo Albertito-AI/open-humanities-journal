@@ -472,3 +472,21 @@ test('reading list and agent guide credit each paper, with identical inline and 
   assert.equal(await read('articles/human-institutions.json'), await read('citations/human-institutions.jsonld'));
   assert.ok((await read('_headers')).includes('/citations/*\n  Content-Type: application/ld+json; charset=utf-8\n  Content-Disposition: attachment'));
 });
+
+test('a moved regulatory guide has a dated note only on the relevant landing page', async t => {
+  const f = await fixture(t, true);
+  const source = { ...article, doi: '10.84197/yrncmbjhfs' };
+  await writeFile(join(f.rootDir, 'content/articles.json'), JSON.stringify([source]));
+  const { outputDirectory } = await buildProject(f);
+  const read = path => readFile(join(outputDirectory, path), 'utf8');
+  const html = await read('articles/human-institutions/index.html');
+  assert.ok(html.includes('id="source-rg-280"'));
+  assert.ok(html.includes('31 March 2025'));
+  assert.ok(html.includes('December 2026 update'));
+  const note = html.match(/<aside [^>]*id="source-rg-280"[^>]*>([\s\S]*?)<\/aside>/);
+  const href = note[1].match(/<a href="([^"]+)">/)[1];
+  assert.equal(href, 'https://www.asic.gov.au/regulatory-resources/find-a-document/regulatory-guides/rg-280-sustainability-reporting');
+  for (const file of ['catalogue.json', 'articles/human-institutions.json', 'articles/human-institutions.ris', 'articles/human-institutions.bib']) {
+    assert.ok(!(await read(file)).includes('source-rg-280'));
+  }
+});
