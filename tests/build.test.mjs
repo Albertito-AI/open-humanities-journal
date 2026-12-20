@@ -450,3 +450,25 @@ test('a DOI cannot silently be reused across two papers', async t => {
   await writeFile(join(f.rootDir, 'content/articles.json'), JSON.stringify([first, second]));
   await assert.rejects(buildProject(f), /Duplicate article DOI/);
 });
+
+test('reading list and agent guide credit each paper, with identical inline and downloadable metadata', async t => {
+  const f = await fixture(t, true);
+  const founding = { ...issue, slug: '2026-number-1' };
+  const source = { ...article, issueSlug: founding.slug, title: 'Care & power', doi: '10.1234/example' };
+  await writeFile(join(f.rootDir, 'content/issues.json'), JSON.stringify([founding]));
+  await writeFile(join(f.rootDir, 'content/articles.json'), JSON.stringify([source]));
+  await writeFile(join(f.rootDir, 'src/index.html'), '<main>{{FOUNDING_READINGS}}</main>');
+  const { outputDirectory } = await buildProject(f);
+  const read = path => readFile(join(outputDirectory, path), 'utf8');
+  const home = await read('index.html');
+  assert.ok(home.includes('<a href="/articles/human-institutions/">Care &amp; power</a>'));
+  assert.ok(home.includes('<strong>A. Scholar</strong>'));
+  assert.ok(home.includes('href="https://doi.org/10.1234/example"'));
+  const guide = await read('llms.txt');
+  assert.ok(guide.includes('by A. Scholar. Pages 1–10. https://doi.org/10.1234/example'));
+  const html = await read('articles/human-institutions/index.html');
+  assert.ok(html.includes('href="/citations/human-institutions.jsonld" download'));
+  assert.ok(html.includes('href="/articles/human-institutions.json"'));
+  assert.equal(await read('articles/human-institutions.json'), await read('citations/human-institutions.jsonld'));
+  assert.ok((await read('_headers')).includes('/citations/*\n  Content-Type: application/ld+json; charset=utf-8\n  Content-Disposition: attachment'));
+});

@@ -194,3 +194,22 @@
 .issue-item-links .article-doi{border:0}
 .issue-item-links{row-gap:10px}
 .search-box input:focus-visible{outline:3px solid var(--accent);outline-offset:4px}
+
+/* The issue as a reading list, with each byline kept beside its DOI. */
+.issue-spotlight .section-heading{margin-bottom:26px}
+.reading-list{padding:0;margin:0 0 26px;list-style:none;border-top:2px solid var(--ink)}
+.reading-list li{display:grid;grid-template-columns:54px minmax(0,1fr) minmax(245px,29%);gap:20px;align-items:start;padding:26px 0;border-bottom:1px solid var(--line);break-inside:avoid}
+.reading-number{font:italic 29px/1.1 var(--serif);color:var(--accent)}
+.reading-list h3{margin:0;font:clamp(22px,2.2vw,29px)/1.2 var(--serif);letter-spacing:-.02em;text-wrap:balance}
+.reading-list h3 a:hover,.reading-list h3 a:focus-visible{color:var(--accent);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.15em}
+.reading-title{margin:9px 0 0;font:italic 16px/1.45 var(--serif);color:var(--muted)}
+.reading-credit{display:flex;flex-direction:column;align-items:flex-start;gap:3px;font:13px/1.55 var(--sans);overflow-wrap:anywhere}
+.reading-credit strong{font:700 17px/1.35 var(--serif)}
+.reading-credit span{color:var(--muted)}
+.reading-credit .article-doi{margin-top:4px}
+@media(max-width:800px){
+  .reading-list li{grid-template-columns:36px minmax(0,1fr);gap:12px}
+  .reading-credit{grid-column:2}
+  .reading-number{font-size:24px}
+}
+.reading-list h3 a::after{content:" ↗";font-size:.72em;color:var(--accent)}
