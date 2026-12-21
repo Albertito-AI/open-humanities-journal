@@ -160,6 +160,34 @@ const foundingQuestions = new Map([
   ['insurance-underwriting-and-social-protection', 'Which losses still fall on the people insurance is meant to protect?'],
   ['teaching-legal-reasoning-generative-ai-thailand', 'A legal memo is right. Can the student defend the reasoning?'],
 ]);
+// Bind the reading links to HTML only. Keep author text, citations, feeds and
+// downloadable records separate from the editor's independent resources.
+const readingPaths = new Map([
+  ['when-an-estimate-becomes-a-warranty', [['/asean-esg-law/digest/', 'Disclosure duties'], ['/asean-esg-law/practice/', 'Board exercise']]],
+  ['equal-standing-and-social-power', [['/writings/migrant-care-labour-singapore-austria/', 'Care and autonomy'], ['/legal-reasoning/', 'Test an argument']]],
+  ['authority-to-settle', [['/asean-esg-law/cases/', 'ASEAN case law'], ['/legal-reasoning/practice/', 'Argue both sides']]],
+  ['insurance-underwriting-and-social-protection', [['/writings/insurance-backed-offshore-liquidity/', 'Insurance and financial law'], ['/ibol/', 'Teaching companion']]],
+  ['teaching-legal-reasoning-generative-ai-thailand', [['/writings/', 'Scholarly writing'], ['/legal-reasoning/', 'Legal reasoning exercises']]],
+  ['call', [['/asean-esg-law/enforcement/', 'Enforcement timelines'], ['/explore/facilitator-guide/', 'Facilitator’s guide']]],
+  ['issue', [['/asean-esg-law/', 'ESG law in ASEAN'], ['/legal-reasoning/practice/', 'Classroom cases']]],
+]);
+function withReadingLinks(html, journal, issue, context, next) {
+  if (journal.officialWebsite !== 'https://alberttansinhon.com' || !issue) return html;
+  const e = escapeHtml;
+  const paths = readingPaths.get(context) ?? [['/writings/', 'Research papers'], ['/legal-reasoning/', 'Legal reasoning exercises']];
+  const external = paths.map(([path, label]) =>
+    `<a rel="external noreferrer" href="${e(journal.officialWebsite + path)}">${e(label)}</a>`).join(' ');
+  const contents = `/issues/${e(issue.slug)}/#contents`;
+  const follow = next ? `<a href="${e(next.href)}">${context === 'issue' ? 'First' : 'Next'} article · ${e(next.authors.join(' · '))}</a>` : '';
+  const links = `<nav class="reading-links" aria-label="Further reading" data-nosnippet>
+    <div><strong>In this journal</strong><a href="${contents}">${e(issue.title)} contents</a>${follow}</div>
+    <div><strong>On Albert Tan’s personal site</strong>${external}
+      <details class="ats-index"><summary>More from Albert</summary><div><a href="https://alberttansinhon.com/listen-and-learn/#music">Bert Chan’s music</a><a href="https://alberttansinhon.com/math-arcade/">Math Arcade</a><a href="https://alberttansinhon.com/writings/#book">Books</a><a href="${context === 'issue' ? 'https://thehumanquestionjournal.com/' : 'https://thehumanquestionjournal.com/issues/2026-number-1/'}">THQ Journal</a><a href="https://github.com/Albertito-AI">GitHub projects</a><a href="https://papers.ssrn.com/sol3/cf_dev/AbsByAuth.cfm?per_id=3025132">SSRN papers</a><a href="https://alberttansinhon.com/explore/">Explore all work</a></div></details>
+    </div>
+  </nav>`;
+  return html.replace('</body>', () => links + '</body>');
+}
+
 function foundingReadings(articles) {
   const e = escapeHtml;
   const rows = articles.map((article, index) => {
@@ -335,12 +363,15 @@ export async function buildProject({ rootDir = process.cwd() } = {}) {
       await write(staging, versioned, sources[name]);
       await write(staging, name, sources[name]);
     }
-    await write(staging, 'index.html', homeHtml);
-    if (cfpHtml !== null) await write(staging, 'call-for-papers/index.html', cfpHtml);
+    await write(staging, 'index.html', withReadingLinks(homeHtml, journal, issues[0], 'home'));
+    if (cfpHtml !== null) await write(staging, 'call-for-papers/index.html', withReadingLinks(cfpHtml, journal, issues[0], 'call'));
     for (const asset of assets) await write(staging, asset.path, await readFile(asset.source));
-    for (const article of articles) {
+    for (const [index, article] of articles.entries()) {
       const issue = issues.find(i => i.slug === article.issueSlug);
-      await write(staging, `articles/${article.slug}/index.html`, renderArticle(article, issue, journal));
+      const following = articles[index + 1];
+      const next = following?.issueSlug === issue.slug ? following : null;
+      const html = withReadingLinks(renderArticle(article, issue, journal), journal, issue, article.slug, next);
+      await write(staging, `articles/${article.slug}/index.html`, html);
       await write(staging, articlePdfAlias(article).slice(1), await readFile(join(staging, article.pdf.slice(1))));
       await write(staging, `articles/${article.slug}.bib`, bibtex(article, issue, journal));
       await write(staging, `articles/${article.slug}.ris`, ris(article, issue, journal));
@@ -348,7 +379,11 @@ export async function buildProject({ rootDir = process.cwd() } = {}) {
       await write(staging, `articles/${article.slug}.json`, metadata);
       await write(staging, citationDownload(article), metadata);
     }
-    for (const issue of issues) await write(staging, `issues/${issue.slug}/index.html`, renderIssue(issue, articles.filter(a => a.issueSlug === issue.slug), journal));
+    for (const issue of issues) {
+      const papers = articles.filter(a => a.issueSlug === issue.slug);
+      const html = withReadingLinks(renderIssue(issue, papers, journal), journal, issue, 'issue', papers[0]);
+      await write(staging, `issues/${issue.slug}/index.html`, html);
+    }
     await write(staging, 'catalogue.json', JSON.stringify({ journal, issues, articles }, null, 2) + '\n');
     await write(staging, 'journal.json', JSON.stringify(journal, null, 2) + '\n');
     if (journal.siteUrl) await write(staging, 'rss.xml', renderRss(articles, journal));
