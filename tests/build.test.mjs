@@ -490,3 +490,26 @@ test('a moved regulatory guide has a dated note only on the relevant landing pag
     assert.ok(!(await read(file)).includes('source-rg-280'));
   }
 });
+
+test('the partnership invitation is discoverable from the issue and uses the configured editorial mailbox', async t => {
+  const f = await fixture(t, true);
+  const template = await readFile(new URL('../src/partnerships.html', import.meta.url), 'utf8');
+  await writeFile(join(f.rootDir, 'src/partnerships.html'), template);
+  const config = { ...journal, siteUrl: journal.intendedDomain, robotsIndex: true, submissionEmail: 'office@example.org' };
+  await writeFile(join(f.rootDir, 'content/journal.json'), JSON.stringify(config));
+  const result = await buildProject(f);
+  const read = path => readFile(join(result.outputDirectory, path), 'utf8');
+  const url = config.siteUrl + '/partnerships/';
+  const page = await read('partnerships/index.html');
+  assert.ok(page.includes(`rel="canonical" href="${url}"`));
+  assert.ok(page.includes('mailto:office@example.org?subject=THQ%20publishing%20partnership'));
+  assert.ok(!page.includes('{{'));
+  assert.match(page, /href="\/styles\.[a-f0-9]{12}\.css"/);
+  assert.ok((await read('sitemap.xml')).includes(`<loc>${url}</loc>`));
+  assert.ok((await read('llms.txt')).includes(url));
+  assert.ok((await read(`issues/${issue.slug}/index.html`)).includes('href="/partnerships/"'));
+  assert.ok(!(await read('rss.xml')).includes(url));
+  for (const lang of ['zh-Hans', 'ru', 'es', 'pt-BR']) assert.ok(page.includes(`lang="${lang}"`));
+  await writeFile(join(f.rootDir, 'content/journal.json'), JSON.stringify(journal));
+  await assert.rejects(buildProject(f), /requires an editorial address/);
+});
