@@ -14,6 +14,14 @@ This is a small, portable static website: journal information, submission instru
 
 The journal's process takes place by email: **submission → desk decision → peer review → revision → final house-style PDF → publication**. Authors and reviewers do not need website accounts or ChatGPT accounts. Human editors arrange review and make decisions.
 
+## Invest in human judgement
+
+[Read the 2027–2031 white paper (PDF, version 1.1)](https://thehumanquestionjournal.com/resources/THQ_Vision_and_Funding_White_Paper.pdf) · [Discuss a partnership](https://thehumanquestionjournal.com/partnerships/#contact)
+
+THQ seeks S$60,000 for the first year, including a S$15,000 pilot. The plan covers two issues, 12 paid student placements and four studies. Each funded study includes a written report, a discussion of the evidence with the partner and a bilingual teaching case. The proposal is a journal resource, separate from the article catalogue and the website software archive.
+
+Keep the PDF at its existing address when revising the paper. Check the partnership page, the resource links and the published file together before announcing a revision.
+
 ## The founding issue is available
 
 **[Read 2026, Number 1 on the journal website](https://thehumanquestionjournal.com/issues/2026-number-1/)** · [Complete issue PDF](https://thehumanquestionjournal.com/issues/2026-number-1/THQ_2026_Number_1_Final_ISSN_3100-3141.pdf)
