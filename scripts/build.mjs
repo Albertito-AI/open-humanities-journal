@@ -361,7 +361,7 @@ export async function buildProject({ rootDir = process.cwd() } = {}) {
     let partnerHtml = preparePage(partnerSource, '/partnerships/');
     const proposal = 'resources/THQ_Vision_and_Funding_White_Paper.pdf';
     const proposalLink = partnerHtml && assets.some(asset => asset.path === proposal)
-      ? `- [Invest in human judgement (PDF)](${absolute(journal, '/' + proposal)}): the 2027–2031 seed funding proposal. Each funded study includes a written report, partner discussion and bilingual teaching case.\n`
+      ? `- [Invest in human judgement (PDF)](${absolute(journal, '/' + proposal)}): the 2027–2031 seed funding proposal. Each funded study includes a written report, partner discussion and bilingual teaching case. [Version 1.1 on Zenodo](https://doi.org/10.5281/zenodo.25646708).\n`
       : '';
     if (partnerHtml !== null) {
       if (!journal.submissionEmail) throw new Error('Partnership page requires an editorial address');

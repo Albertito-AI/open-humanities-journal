@@ -16,7 +16,7 @@ The journal's process takes place by email: **submission → desk decision → p
 
 ## Invest in human judgement
 
-[Read the 2027–2031 white paper (PDF, version 1.1)](https://thehumanquestionjournal.com/resources/THQ_Vision_and_Funding_White_Paper.pdf) · [Discuss a partnership](https://thehumanquestionjournal.com/partnerships/#contact)
+[Read the 2027–2031 white paper (PDF, version 1.1)](https://thehumanquestionjournal.com/resources/THQ_Vision_and_Funding_White_Paper.pdf) · [Zenodo DOI 10.5281/zenodo.25646708](https://doi.org/10.5281/zenodo.25646708) · [Discuss a partnership](https://thehumanquestionjournal.com/partnerships/#contact)
 
 THQ seeks S$60,000 for the first year, including a S$15,000 pilot. The plan covers two issues, 12 paid student placements and four studies. Each funded study includes a written report, a discussion of the evidence with the partner and a bilingual teaching case. The proposal is a journal resource, separate from the article catalogue and the website software archive.
 
