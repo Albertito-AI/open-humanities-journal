@@ -615,3 +615,77 @@
   .record-member { flex-wrap: wrap; }
   .record-member span { flex: 1 1 9rem; }
 }
+
+/* Publication identifiers. The outlined iD is the unmodified green variant. */
+.publication-record a.record-access { display: inline-flex; align-items: center; gap: .65rem; background: var(--paper); }
+.record-access img { flex: none; }
+.free-reading::before {
+  content: ""; display: inline-block; width: 1rem; height: 1.5625rem; margin-right: .6rem;
+  background: url('/brand/open-access.png') center / contain no-repeat; vertical-align: middle;
+}
+.id-line { display: flex; align-items: center; flex-wrap: wrap; gap: .25rem .6rem; font: .9rem/1.45 var(--sans); color: var(--muted); }
+.id-line .author-orcid { display: inline-flex; align-items: center; gap: .55rem; overflow-wrap: anywhere; min-width: 0; color: var(--ink); }
+.id-mark {
+  width: 30px; height: 30px; flex: none;
+  background: url('/brand/orcid-unauthenticated.png') -9px -9px / auto 48px no-repeat;
+}
+
+/* Reading and verification pages */
+.reader-page { width: min(88%, 62rem); margin: 3.5rem auto 5rem; overflow-wrap: anywhere; color: var(--ink); }
+.reader-page h1 { margin: 1.1rem 0 1.6rem; font: 400 clamp(2.8rem,7.2vw,5.7rem)/1.08 var(--headline,serif); letter-spacing: -.01em; }
+.reader-page :is(p,li,dd) { max-width: 73ch; font-size: 1.04rem; line-height: 1.65; }
+.reader-page .reader-intro { font: 1.45rem/1.45 var(--serif); max-width: 52ch; }
+.reader-page .eyebrow { font: 700 .8rem/1.4 var(--sans); margin: 0; letter-spacing: .09em; }
+.reader-page section { padding: 2.25rem 0 0; border-top: 2px solid currentColor; margin-top: 2.25rem; scroll-margin-top: 1rem; }
+.reader-page h2 { max-width: 38ch; font: 400 clamp(1.9rem,3.7vw,2.75rem)/1.18 var(--headline,serif); margin: .8rem 0 1.25rem; }
+.reader-page h3 { font: bold 1.4rem/1.3 var(--serif); margin: 1.6rem 0 .4rem; }
+.reader-page li { margin-bottom: .6rem; }
+.reader-page a:not(.button),.record-jumps a,.citation-lookup a,.record-notes a { color: var(--accent); text-decoration: underline; text-underline-offset: .2em; text-decoration-thickness: 1px; }
+.reader-page a:hover,.record-jumps a:hover { text-decoration-thickness: 2px; }
+.record-jumps { margin-top: 1.7rem; display: flex; flex-wrap: wrap; gap: .85rem 1.8rem; font: bold .95rem/1.45 var(--sans); }
+.citation-lookup { margin: 1.5rem 0 1rem; border-block: 1px solid currentColor; padding: 1.1rem 0; }
+.citation-lookup summary,.reader-page summary { cursor: pointer; font-weight: 700; }
+.citation-lookup button:disabled { opacity: .7; }
+
+/* An evidence label travels with its scope. */
+a.sc-strip,.article-landing a.sc-strip,.issue-main a.sc-strip {
+  color: #fff; background: var(--journal); display: flex; align-items: center;
+  gap: .9rem 1.5rem; flex-wrap: wrap; padding: 1.15rem 1.4rem; margin: 1.7rem 0;
+  font: .95rem/1.45 var(--sans); text-decoration: none; text-align: left;
+}
+.sc-name { font: 400 1.5rem/1.3 var(--headline,serif); letter-spacing: .01em; }
+.sc-name span { color: var(--lime); font: 700 1.4rem/1 monospace; vertical-align: .05em; }
+.sc-strip strong { margin-left: auto; color: var(--lime); }
+.sc-strip:is(:hover,:focus-visible) strong { text-decoration: underline; text-underline-offset: .2em; }
+.sc-highlight { background: linear-gradient(transparent 69%, var(--lime) 69%); }
+.sc-questions { margin: 2rem 0; padding: 1rem 1.75rem; background: var(--paper-deep); border-left: .35rem solid var(--journal); }
+.sc-questions ol { padding-left: 1.7rem; list-style: decimal-leading-zero; }
+.sc-questions li { margin: .9rem 0; padding-left: .65rem; }
+.sc-questions li::marker { font: bold .9rem var(--sans); }
+.sc-questions a { font: bold 1.15rem/1.5 var(--serif); }
+.sc-case:target { border-top-color: var(--accent); }
+.reader-page .sc-case .sc-paper { font-size: .95rem; max-width: 85ch; }
+.sc-case .sc-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 2.5rem; margin: 1.6rem 0; }
+.sc-case h3 { font: bold .9rem/1.5 var(--sans); margin: 0 0 .3rem; }
+.sc-case :is(.sc-pair,.sc-answer) p { margin: 0; }
+.sc-case .sc-answer { border-left: .35rem solid var(--accent); background: var(--paper-deep); padding: 1.35rem 1.6rem; }
+.sc-answer p + h3 { margin-top: 1.25rem; }
+.reader-page .sc-scope { font-size: .9rem; color: var(--muted); }
+@media (max-width: 740px) {
+  .sc-case .sc-pair { grid-template-columns: 1fr; gap: 1.2rem; }
+  .reader-page { margin-top: 2rem; }
+  .sc-strip strong { margin-left: 0; }
+  .sc-questions,.sc-case .sc-answer { padding: .9rem 1rem; }
+}
+@media print {
+  .reader-page .record-jumps,.sc-questions,.reader-page + footer { display: none; }
+  .reader-page { width: 100%; margin: 0; }
+  .reader-page .sc-case { break-before: page; }
+  .sc-pair a::after { content: " (" attr(href) ")"; font: .8rem/1.4 var(--sans); }
+}
+/* The downloaded padlock has a black canvas. Blend the light ground into the paper. */
+.record-access img,.free-reading::before { filter: invert(1) hue-rotate(180deg); mix-blend-mode: multiply; }
+@supports not (inset: 0) {
+  .issue-masthead nav a,.record-jumps a,.sc-strip > span { margin-right: 1rem; }
+  .sc-case .sc-pair > div { padding-bottom: 1rem; }
+}

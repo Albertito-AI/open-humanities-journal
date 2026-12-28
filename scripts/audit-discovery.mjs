@@ -57,6 +57,8 @@ export async function auditDiscovery(directory = resolve('dist')) {
     if (values('citation_title')[0] !== article.title) fail(`article title metadata differs: ${article.slug}`);
     if (JSON.stringify(values('citation_author')) !== JSON.stringify(article.authors)) fail(`article author metadata differs: ${article.slug}`);
     if (values('citation_publication_date')[0] !== article.publishedDate.replaceAll('-', '/')) fail(`article publication date differs: ${article.slug}`);
+    if (values('citation_abstract')[0] !== article.abstract) fail(`article abstract metadata differs: ${article.slug}`);
+    if (!tags(page.html, 'link').some(tag => tag.rel === 'license' && tag.href === article.licenceUrl)) fail(`article licence differs: ${article.slug}`);
     const pdf = values('citation_pdf_url');
     if (pdf.length !== 1 || new URL('.', pdf[0]).href !== article.url) fail(`article PDF is outside its landing-page directory: ${article.slug}`);
     const pdfUrl = new URL(pdf[0]);

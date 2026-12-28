@@ -1,6 +1,7 @@
 import { readFile, writeFile, mkdir, readdir, lstat, realpath, stat, rm, rename, mkdtemp } from 'node:fs/promises';
 import { resolve, join, relative, dirname, extname, sep } from 'node:path';
 import { pathToFileURL } from 'node:url';
+import { sourceChecks } from './source-checks.mjs';
 import { createHash } from 'node:crypto';
 import { articlePdfAlias, rssDiscoveryTag, renderRss } from './discovery.mjs';
 
@@ -131,6 +132,7 @@ export async function validateArticle(input, { issues, publicDir }) {
   const correction = a.correction == null ? null : { date: date(object(a.correction, 'Correction').date, 'Correction date'), note: text(a.correction.note, 'Correction note', 2000) };
   return {
     slug: slug(a.slug, 'Article slug'), title: text(a.title, 'Article title', 1000), authors, ...(authorNameParts ? { authorNameParts } : {}), affiliations, authorRoles, correction, orcids: orcids.map(validateOrcid),
+    orcidAuthentication: orcids.map(id => id ? 'unauthenticated' : null),
     abstract: text(a.abstract, 'Abstract', 30000), keywords: strings(a.keywords, 'Keywords', 0, 30),
     pdf, publishedDate: date(a.publishedDate, 'Article publication date'), licence, licenceUrl: LICENCES[licence],
     issueSlug, pages: text(String(a.pages ?? ''), 'Pages or article number', 100), doi,
@@ -162,6 +164,13 @@ const foundingQuestions = new Map([
 ]);
 // Bind the reading links to HTML only. Keep author text, citations, feeds and
 // downloadable records separate from the editor's independent resources.
+const openAlex = new Map([
+  ['10.84197/yrncmbjhfs', 'W7253779593'],
+  ['10.84197/aax9hp3uw5', 'W7253625818'],
+  ['10.84197/5zvy8qdemb', 'W7253435506'],
+  ['10.84197/g323hda2bh', 'W7253585475'],
+  ['10.84197/a5hveagkkj', 'W7253419803']
+]);
 const readingPaths = new Map([
   ['when-an-estimate-becomes-a-warranty', [['/asean-esg-law/digest/', 'Disclosure duties'], ['/asean-esg-law/practice/', 'Board exercise']]],
   ['equal-standing-and-social-power', [['/writings/migrant-care-labour-singapore-austria/', 'Care and autonomy'], ['/legal-reasoning/', 'Test an argument']]],
@@ -245,9 +254,9 @@ export function renderArticle(article, issue, journal, hasBadge = false) {
   const e = escapeHtml;
   const meta = (name, value) => `<meta name="${e(name)}" content="${e(value)}">`;
   const range = article.pages.split(/[–-]/);
-  const authorMarkup = article.authors.map((name, index) => `<div><span>${e(name)}</span>${article.affiliations?.[index] ? `<p class="author-affiliation">${e([article.authorRoles?.[index], article.affiliations[index]].filter(Boolean).join(', '))}</p>` : ''}${article.orcids?.[index] ? `<a class="author-orcid" href="https://orcid.org/${e(article.orcids[index])}">ORCID ${e(article.orcids[index])}</a>` : ''}</div>`).join('');
-  return `<!doctype html>\n<html lang="${e(journal.language)}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${e(article.title)} | ${e(journal.title)}</title><meta name="description" content="${e(article.abstract.slice(0, 240))}">${journal.robotsIndex ? '' : '<meta name="robots" content="noindex, nofollow">'}${journal.siteUrl ? `<link rel="canonical" href="${e(article.url)}">` : ''}<meta property="og:type" content="article"><meta property="og:title" content="${e(article.title)}"><meta property="og:description" content="${e(article.abstract.slice(0, 240))}"><meta property="og:url" content="${e(article.url)}">${issue.cover ? `<meta property="og:image" content="${e(absolute(journal, issue.cover))}">` : ''}${rssDiscoveryTag(journal)}<link rel="stylesheet" href="/styles.css"><link rel="alternate" type="application/ld+json" href="${e(article.citations.jsonld)}">${meta('citation_title', article.title)}${article.authors.map((author, index) => meta('citation_author', author) + (article.affiliations?.[index] ? meta('citation_author_institution', article.affiliations[index]) : '')).join('')}${meta('citation_journal_title', `${journal.title} - ${journal.subtitle}`)}${meta('citation_publication_date', article.publishedDate.replaceAll('-', '/'))}${issue.volume ? meta('citation_volume', issue.volume) : ''}${meta('citation_issue', issue.number)}${meta('citation_firstpage', range[0])}${range[1] ? meta('citation_lastpage', range[1]) : ''}${meta('citation_pdf_url', absolute(journal, articlePdfAlias(article)))}${article.doi ? meta('citation_doi', article.doi) : ''}${journal.issn ? meta('citation_issn', journal.issn) : ''}<script type="application/ld+json">${safeJsonLd(articleJsonLd(article, issue, journal))}</script></head>
-<body><main class="article-landing"><a href="/">← ${e(journal.title)}</a><p class="article-kicker">Open-access research article · <a href="/issues/${e(issue.slug)}/">${e(issue.title)}</a></p><h1 class="article-title">${e(article.title)}</h1><div class="article-authors article-author-list">${authorMarkup}</div><p>Published <time datetime="${e(article.publishedDate)}">${e(article.publishedDate)}</time> · Pages ${e(article.pages)}</p><p>${licenceLink(article, hasBadge)}</p>${article.doi ? `<p class="article-permalink">${doiLink(article)}</p>` : ''}<nav aria-label="Article downloads" class="article-downloads"><a href="${e(article.pdfPath)}" download>Download article PDF</a><a href="${e(article.citations.bibtex)}" download>BibTeX citation</a><a href="${e(article.citations.ris)}" download>RIS citation</a><a href="/${e(citationDownload(article))}" download>Metadata (JSON-LD)</a></nav>
+  const authorMarkup = article.authors.map((name, index) => `<div><span>${e(name)}</span>${article.affiliations?.[index] ? `<p class="author-affiliation">${e([article.authorRoles?.[index], article.affiliations[index]].filter(Boolean).join(', '))}</p>` : ''}${article.orcids?.[index] ? `<div class="id-line"><a class="author-orcid" href="https://orcid.org/${e(article.orcids[index])}"><span class="id-mark" role="img" aria-label="ORCID iD"></span>https://orcid.org/${e(article.orcids[index])}</a> <span title="This iD appears in the published article. THQ has no record of an ORCID sign-in.">(unauthenticated)</span></div>` : ''}</div>`).join('');
+  return `<!doctype html>\n<html lang="${e(journal.language)}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${e(article.title)} | ${e(journal.title)}</title><meta name="description" content="${e(article.abstract.slice(0, 240))}">${journal.robotsIndex ? '' : '<meta name="robots" content="noindex, nofollow">'}${journal.siteUrl ? `<link rel="canonical" href="${e(article.url)}">` : ''}<meta property="og:type" content="article"><meta property="og:title" content="${e(article.title)}"><meta property="og:description" content="${e(article.abstract.slice(0, 240))}"><meta property="og:url" content="${e(article.url)}">${issue.cover ? `<meta property="og:image" content="${e(absolute(journal, issue.cover))}">` : ''}${rssDiscoveryTag(journal)}<link rel="stylesheet" href="/styles.css"><link rel="alternate" type="application/ld+json" href="${e(article.citations.jsonld)}">${meta('citation_title', article.title)}${meta('citation_abstract', article.abstract)}<link rel="license" href="${e(article.licenceUrl)}">${article.authors.map((author, index) => meta('citation_author', author) + (article.affiliations?.[index] ? meta('citation_author_institution', article.affiliations[index]) : '')).join('')}${meta('citation_journal_title', `${journal.title} - ${journal.subtitle}`)}${meta('citation_publication_date', article.publishedDate.replaceAll('-', '/'))}${issue.volume ? meta('citation_volume', issue.volume) : ''}${meta('citation_issue', issue.number)}${meta('citation_firstpage', range[0])}${range[1] ? meta('citation_lastpage', range[1]) : ''}${meta('citation_pdf_url', absolute(journal, articlePdfAlias(article)))}${article.doi ? meta('citation_doi', article.doi) : ''}${journal.issn ? meta('citation_issn', journal.issn) : ''}<script type="application/ld+json">${safeJsonLd(articleJsonLd(article, issue, journal))}</script></head>
+<body><main class="article-landing"><a href="/">← ${e(journal.title)}</a><p class="article-kicker"><span class="free-reading">Open-access research article</span> · <a href="/issues/${e(issue.slug)}/">${e(issue.title)}</a></p><h1 class="article-title">${e(article.title)}</h1><div class="article-authors article-author-list">${authorMarkup}</div><p>Published <time datetime="${e(article.publishedDate)}">${e(article.publishedDate)}</time> · Pages ${e(article.pages)}</p><p>${licenceLink(article, hasBadge)}</p>${article.doi ? `<p class="article-permalink">${doiLink(article)}</p>` : ''}<nav aria-label="Article downloads" class="article-downloads"><a href="${e(article.pdfPath)}" download>Download article PDF</a><a href="${e(article.citations.bibtex)}" download>BibTeX citation</a><a href="${e(article.citations.ris)}" download>RIS citation</a><a href="/${e(citationDownload(article))}" download>Metadata (JSON-LD)</a></nav>
 <p>To cite this article in another style, paste the contents of its RIS file into <a href="${FOOTNOTE_ORGANISER}">Atlas Footnote Organiser</a>. Check each author’s family and given names if your style uses initials or reverses the name order. Add a page number for the passage you cite.</p>
 ${article.correction ? `<aside class="article-correction" aria-label="Correction"><p><strong>Affiliation corrected <time datetime="${e(article.correction.date)}">${e(article.correction.date)}</time>.</strong> ${e(article.correction.note)}</p></aside>` : ''}<section class="article-abstract"><h2>Abstract</h2><p class="article-abstract-text">${e(article.abstract)}</p></section>${article.keywords.length ? `<p><strong>Keywords:</strong> ${article.keywords.map(e).join('; ')}</p>` : ''}${sourceNote(article)}<p><a href="/issues/${e(issue.slug)}/">Read the complete issue</a> · <a href="/#archive">Browse the archive</a></p><footer class="article-footer"><p>${e(journal.title)}: ${e(journal.subtitle)}${issnLine(journal)}</p><p>${e(journal.publisher ?? journal.title)}${journal.imprint ? ` · ${e(journal.imprint)}` : ''} · <a href="mailto:${e(journal.submissionEmail ?? '')}">Contact the editor</a></p><p><a href="/rss.xml">Article feed (RSS)</a></p>${ALBERT_CONTACT}</footer></main></body></html>\n`;
 }
@@ -380,6 +389,29 @@ export async function buildProject({ rootDir = process.cwd() } = {}) {
       const html = source.replaceAll('{{ISSN_LINE}}', issnLine(journal)).replaceAll('{{PAGE_METADATA}}', metadata).replaceAll('{{LOGO_URL}}', escapeHtml(absolute(journal, '/brand/The_Human_Question_Logo.png')));
       return html.replace('</head>', `${rssDiscoveryTag(journal)}</head>`);
     }
+    const readerTemplate = await optionalPage('reader-page.html');
+    const readerPages = new Map();
+    const addPage = async (name, title, description) => {
+      const body = await optionalPage(name + '.html');
+      if (!body) throw new Error('Missing journal page: ' + name);
+      const html = readerTemplate.replaceAll('{{TITLE}}', () => escapeHtml(title))
+        .replaceAll('{{DESCRIPTION}}', () => escapeHtml(description)).replace('{{BODY}}', () => body.trim());
+      readerPages.set('/' + name + '/', preparePage(html, '/' + name + '/'));
+    };
+    let citationScript = '', checks;
+    if (readerTemplate) {
+      await addPage('updates', 'Corrections and updates', 'Check the changes to a published article, report an error and read the journal’s update policy.');
+      await addPage('open-research', 'Contributions and open practices', 'Explain author contributions using CRediT and provide evidence for Open Data, Open Materials or Preregistered badges.');
+      checks = await sourceChecks(await jsonFile(join(root, 'content/source-checks.json')), articles, publicDir, escapeHtml);
+      await write(staging, 'source-checks.json', JSON.stringify(checks.data, null, 2) + '\n');
+      await addPage('source-checked', 'THQ Source Checked', 'Read a claim alongside its primary source, inspect the exact passage and see where the evidence stops.');
+      const route = '/source-checked/';
+      readerPages.set(route, readerPages.get(route).replace('{{QUESTIONS}}', () => checks.index).replace('{{CASES}}', () => checks.cases));
+      homeHtml = homeHtml.replace('{{SOURCE_MARK}}', () => checks.marker);
+      const js = await readFile(join(root, 'src/citations.js'));
+      citationScript = 'citations.' + createHash('sha256').update(js).digest('hex').slice(0, 12) + '.js';
+      await write(staging, citationScript, js);
+    }
     let cfpHtml = preparePage(cfpSource, '/call-for-papers/');
     let partnerHtml = preparePage(partnerSource, '/partnerships/');
     const proposal = 'resources/THQ_Vision_and_Funding_White_Paper.pdf';
@@ -394,11 +426,13 @@ export async function buildProject({ rootDir = process.cwd() } = {}) {
       const digest = createHash('sha256').update(sources[name]).digest('hex').slice(0, 12);
       const versioned = name.replace('.', `.${digest}.`);
       homeHtml = homeHtml.replaceAll(`"/${name}"`, `"/${versioned}"`);
+      for (const [path, page] of readerPages) readerPages.set(path, page.replaceAll(`"/${name}"`, `"/${versioned}"`));
       if (cfpHtml !== null) cfpHtml = cfpHtml.replaceAll(`"/${name}"`, `"/${versioned}"`);
       if (partnerHtml !== null) partnerHtml = partnerHtml.replaceAll(`"/${name}"`, `"/${versioned}"`);
       await write(staging, versioned, sources[name]);
       await write(staging, name, sources[name]);
     }
+    for (const [path, page] of readerPages) await write(staging, path.slice(1) + 'index.html', page);
     await write(staging, 'index.html', withReadingLinks(homeHtml, journal, issues[0], 'home'));
     if (cfpHtml !== null) await write(staging, 'call-for-papers/index.html', withReadingLinks(cfpHtml, journal, issues[0], 'call', null, partnerHtml !== null));
     if (partnerHtml !== null) await write(staging, 'partnerships/index.html', partnerHtml);
@@ -407,7 +441,23 @@ export async function buildProject({ rootDir = process.cwd() } = {}) {
       const issue = issues.find(i => i.slug === article.issueSlug);
       const following = articles[index + 1];
       const next = following?.issueSlug === issue.slug ? following : null;
-      const html = withReadingLinks(renderArticle(article, issue, journal, hasBadge), journal, issue, article.slug, next, partnerHtml !== null);
+      let page = renderArticle(article, issue, journal, hasBadge);
+      if (readerTemplate) {
+        const note = checks.links.get(article.doi);
+        if (note) page = page.replace('<section class="article-abstract">', () => note + '<section class="article-abstract">');
+        const doi = article.doi;
+        const work = openAlex.get(doi);
+        const discovery = work ? ` · <a href="https://openalex.org/works/${work}">View in OpenAlex</a>` : '';
+        const citations = /^10\.84197\/[a-z0-9]+$/i.test(doi ?? '') ? `<details class="citation-lookup"><summary>Citations in Crossref</summary>
+          <p>Check how many other works Crossref has linked to this article. Selecting the button sends the DOI to Crossref.</p>
+          <button type="button" hidden class="button button-secondary" data-crossref-count="${escapeHtml(doi)}">Check citation count</button>
+          <p id="citation-result" role="status"></p>
+          <a rel="noreferrer" href="https://api.crossref.org/works/${escapeHtml(doi)}">Open the Crossref record (JSON)</a></details>
+          <script src="/${citationScript}" defer></script>` : '';
+        page = page.replace('<footer class="article-footer">', () =>
+          `${citations}<p class="record-notes"><a href="/updates/">Corrections and updates</a>${discovery}</p><footer class="article-footer">`);
+      }
+      const html = withReadingLinks(page, journal, issue, article.slug, next, partnerHtml !== null);
       await write(staging, `articles/${article.slug}/index.html`, html);
       await write(staging, articlePdfAlias(article).slice(1), await readFile(join(staging, article.pdf.slice(1))));
       await write(staging, `articles/${article.slug}.bib`, bibtex(article, issue, journal));
@@ -418,17 +468,22 @@ export async function buildProject({ rootDir = process.cwd() } = {}) {
     }
     for (const issue of issues) {
       const papers = articles.filter(a => a.issueSlug === issue.slug);
-      const html = withReadingLinks(renderIssue(issue, papers, journal, partnerHtml !== null, hasBadge), journal, issue, 'issue', papers[0]);
+      let issueHtml = renderIssue(issue, papers, journal, partnerHtml !== null, hasBadge);
+      if (checks && papers.some(a => checks.links.has(a.doi))) {
+        issueHtml = issueHtml.replace('<section id="contents"', () =>
+          `<a href="/source-checked/" class="sc-strip">${checks.marker}<span>Selected footnotes · AI-assisted</span><strong>Follow the evidence →</strong></a><section id="contents"`);
+      }
+      const html = withReadingLinks(issueHtml, journal, issue, 'issue', papers[0]);
       await write(staging, `issues/${issue.slug}/index.html`, html);
     }
     await write(staging, 'catalogue.json', JSON.stringify({ journal, issues, articles }, null, 2) + '\n');
     await write(staging, 'journal.json', JSON.stringify(journal, null, 2) + '\n');
     if (journal.siteUrl) await write(staging, 'rss.xml', renderRss(articles, journal));
-    await write(staging, 'llms.txt', `# ${journal.title}: ${journal.subtitle}\n\n${journal.description}\n\nThis is a static open-access journal site. ${articles.length ? `${articles.length} article(s) are published in the catalogue.` : 'No articles are published here yet; the archive is empty.'}\n\nSubmission method: email. ${journal.submissionEmail ? `Contact: ${journal.submissionEmail}.` : 'The submission mailbox is not configured, so submissions are not yet open.'}\nPresident: ${journal.president ?? 'not recorded'}.\nEditor-in-Chief: ${journal.editorInChief ?? 'not recorded'}.\nISSN: ${journal.issn ?? 'not assigned'}.\n\n${issues.map(i => `- [${i.title}](${absolute(journal, `/issues/${i.slug}/`)}): complete issue and article contents.\n`).join('')}${partnerHtml !== null ? `- [Publishing partnerships](${absolute(journal, '/partnerships/')}): co-publishing, project support and student editorial training.\n` : ''}${proposalLink}- [Catalogue](${absolute(journal, '/catalogue.json')}): published metadata, article links and PDF links.\n- [Journal information](${absolute(journal, '/journal.json')})\n${journal.siteUrl ? `- [Article feed (RSS)](${absolute(journal, '/rss.xml')}): published articles with author attribution, abstracts and original publication dates.\n` : ''}- [Portable file manifest](${absolute(journal, '/export-manifest.json')})\n${journal.zenodoCommunity ? `- [Journal collection on Zenodo](${journal.zenodoCommunity})\n` : ''}- [Source code](${journal.sourceCode})\n- [President and Editor-in-Chief’s official website](${journal.officialWebsite})\n${cfpSource !== null ? `- [Call for papers](${absolute(journal, '/call-for-papers/')}): ${journal.currentCall ? `${journal.currentCall.issue}. ${journal.currentCall.editorialQuestion} Submissions are considered on a ${journal.currentCall.submissionBasis} basis. Teaching resource: ${journal.currentCall.fieldTrialGuide}` : 'scope, contribution types and rolling submissions.'}\n` : ''}- [Author instructions](${absolute(journal, '/#authors')})\n- [Approved publication standard](${absolute(journal, '/#style')})\n- [Atlas Footnote Organiser](${FOOTNOTE_ORGANISER}) lets readers format an article’s RIS citation and authors prepare a first footnote.\n- [Editorial policies](${absolute(journal, '/#policies')})\n- [Connected research and learning](https://alberttansinhon.com/explore/)\n\n${articles.length ? '## Published articles\n\n' + articles.map(article => `- [${oneLine(article.title)}](${article.url}) by ${article.authors.map(oneLine).join(', ')}. Pages ${oneLine(article.pages)}.${article.doi ? ` https://doi.org/${article.doi}` : ''} [JSON-LD](${absolute(journal, article.citations.jsonld)})`).join('\n') + '\n\n' : ''}Each article has a landing page, BibTeX and RIS citations, and Schema.org JSON-LD. Use the article’s actual content and stated licence. This site has no agent write tools, manuscript upload service, MCP server or automated email sending. It makes no claim of automatic indexing or endorsement.\n`);
+    await write(staging, 'llms.txt', `# ${journal.title}: ${journal.subtitle}\n\n${journal.description}\n\nThis is a static open-access journal site. ${articles.length ? `${articles.length} article(s) are published in the catalogue.` : 'No articles are published here yet; the archive is empty.'}\n\nSubmission method: email. ${journal.submissionEmail ? `Contact: ${journal.submissionEmail}.` : 'The submission mailbox is not configured, so submissions are not yet open.'}\nPresident: ${journal.president ?? 'not recorded'}.\nEditor-in-Chief: ${journal.editorInChief ?? 'not recorded'}.\nISSN: ${journal.issn ?? 'not assigned'}.\n\n${issues.map(i => `- [${i.title}](${absolute(journal, `/issues/${i.slug}/`)}): complete issue and article contents.\n`).join('')}${partnerHtml !== null ? `- [Publishing partnerships](${absolute(journal, '/partnerships/')}): co-publishing, project support and student editorial training.\n` : ''}${proposalLink}${checks ? `- [THQ Source Checked](${absolute(journal, '/source-checked/')}): AI-assisted comparisons of selected footnotes. See the [evidence register](${absolute(journal, '/source-checks.json')}).\n- [Corrections and updates](${absolute(journal, '/updates/')})\n- [Author contributions and open practices](${absolute(journal, '/open-research/')})\n` : ''}- [Catalogue](${absolute(journal, '/catalogue.json')}): published metadata, article links and PDF links.\n- [Journal information](${absolute(journal, '/journal.json')})\n${journal.siteUrl ? `- [Article feed (RSS)](${absolute(journal, '/rss.xml')}): published articles with author attribution, abstracts and original publication dates.\n` : ''}- [Portable file manifest](${absolute(journal, '/export-manifest.json')})\n${journal.zenodoCommunity ? `- [Journal collection on Zenodo](${journal.zenodoCommunity})\n` : ''}- [Source code](${journal.sourceCode})\n- [President and Editor-in-Chief’s official website](${journal.officialWebsite})\n${cfpSource !== null ? `- [Call for papers](${absolute(journal, '/call-for-papers/')}): ${journal.currentCall ? `${journal.currentCall.issue}. ${journal.currentCall.editorialQuestion} Submissions are considered on a ${journal.currentCall.submissionBasis} basis. Teaching resource: ${journal.currentCall.fieldTrialGuide}` : 'scope, contribution types and rolling submissions.'}\n` : ''}- [Author instructions](${absolute(journal, '/#authors')})\n- [Approved publication standard](${absolute(journal, '/#style')})\n- [Atlas Footnote Organiser](${FOOTNOTE_ORGANISER}) lets readers format an article’s RIS citation and authors prepare a first footnote.\n- [Editorial policies](${absolute(journal, '/#policies')})\n- [Connected research and learning](https://alberttansinhon.com/explore/)\n\n${articles.length ? '## Published articles\n\n' + articles.map(article => `- [${oneLine(article.title)}](${article.url}) by ${article.authors.map(oneLine).join(', ')}. Pages ${oneLine(article.pages)}.${article.doi ? ` https://doi.org/${article.doi}` : ''} [JSON-LD](${absolute(journal, article.citations.jsonld)})`).join('\n') + '\n\n' : ''}Each article has a landing page, BibTeX and RIS citations, and Schema.org JSON-LD. Use the article’s actual content and stated licence. This site has no agent write tools, manuscript upload service, MCP server or automated email sending. It makes no claim of automatic indexing or endorsement.\n`);
     await write(staging, 'robots.txt', `User-agent: *\n${journal.robotsIndex ? 'Allow: /' : 'Disallow: /'}\n${journal.robotsIndex && journal.siteUrl ? `Sitemap: ${journal.siteUrl}/sitemap.xml\n` : ''}`);
-    if (journal.siteUrl && journal.robotsIndex) await write(staging, 'sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${[journal.siteUrl + '/', ...(cfpSource !== null ? [absolute(journal, '/call-for-papers/')] : []), ...(partnerHtml !== null ? [absolute(journal, '/partnerships/')] : []), ...issues.map(i => absolute(journal, `/issues/${i.slug}/`)), ...articles.map(a => a.url)].map(value => `<url><loc>${escapeHtml(value)}</loc></url>`).join('')}</urlset>\n`);
+    if (journal.siteUrl && journal.robotsIndex) await write(staging, 'sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${[journal.siteUrl + '/', ...Array.from(readerPages.keys(), path => absolute(journal, path)), ...(cfpSource !== null ? [absolute(journal, '/call-for-papers/')] : []), ...(partnerHtml !== null ? [absolute(journal, '/partnerships/')] : []), ...issues.map(i => absolute(journal, `/issues/${i.slug}/`)), ...articles.map(a => a.url)].map(value => `<url><loc>${escapeHtml(value)}</loc></url>`).join('')}</urlset>\n`);
     await write(staging, '_headers', `/*
-  Content-Security-Policy: default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data: https://assets.crossref.org/logo/member-badges/member-badge-member.svg; font-src 'self'; connect-src 'self'; base-uri 'none'; object-src 'none'; form-action 'none'; frame-ancestors 'none'; frame-src 'none'; worker-src 'none'; upgrade-insecure-requests
+  Content-Security-Policy: default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data: https://assets.crossref.org/logo/member-badges/member-badge-member.svg; font-src 'self'; connect-src 'self'${readerTemplate ? ' https://api.crossref.org/works/10.84197/' : ''}; base-uri 'none'; object-src 'none'; form-action 'none'; frame-ancestors 'none'; frame-src 'none'; worker-src 'none'; upgrade-insecure-requests
   X-Content-Type-Options: nosniff
   X-Frame-Options: DENY
   Referrer-Policy: strict-origin-when-cross-origin
