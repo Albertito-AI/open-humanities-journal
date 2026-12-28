@@ -689,3 +689,8 @@ a.sc-strip,.article-landing a.sc-strip,.issue-main a.sc-strip {
   .issue-masthead nav a,.record-jumps a,.sc-strip > span { margin-right: 1rem; }
   .sc-case .sc-pair > div { padding-bottom: 1rem; }
 }
+
+.editor-workshop .desk-invitation {margin-top:1.6rem;padding-top:1.25rem;border-top:1px solid currentColor}
+.desk-invitation h3 {font:italic 740 clamp(1.65rem,3vw,2.4rem)/1.18 var(--slant,serif);margin:.5rem 0 .8rem}
+.desk-invitation a {color:inherit;font-weight:700;text-decoration:underline;text-underline-offset:.18em}
+.desk-invitation a:hover {text-decoration-thickness:3px}

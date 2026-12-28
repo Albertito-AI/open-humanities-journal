@@ -1,0 +1,91 @@
+{
+  "@context": "https://schema.org",
+  "@type": "Course",
+  "@id": "https://thehumanquestionjournal.com/academy/#course",
+  "url": "https://thehumanquestionjournal.com/academy/",
+  "name": "The editor’s desk",
+  "alternateName": "THQ Editorial Academy",
+  "description": "Free editorial training for student journals, library groups and literary societies. Try six fictional cases with Albert Tan Sin Hon or use the nine-page workbook.",
+  "inLanguage": "en-GB",
+  "author": {
+    "@type": "Person",
+    "name": "Albert Tan Sin Hon",
+    "url": "https://alberttansinhon.com/",
+    "sameAs": "https://orcid.org/0009-0001-8996-7933"
+  },
+  "provider": {
+    "@type": "Organization",
+    "name": "The Human Question",
+    "url": "https://thehumanquestionjournal.com/"
+  },
+  "isAccessibleForFree": true,
+  "datePublished": "2026-12-28",
+  "version": "1.0",
+  "timeRequired": "PT1H30M",
+  "teaches": [
+    "Source verification",
+    "Editorial independence",
+    "Peer review",
+    "Corrections",
+    "Digital preservation",
+    "Attribution"
+  ],
+  "hasPart": [
+    {
+      "@type": "LearningResource",
+      "name": "Who walked through the door?",
+      "url": "https://thehumanquestionjournal.com/academy/#case-01",
+      "learningResourceType": "Case study",
+      "timeRequired": "PT12M",
+      "about": "Source verification"
+    },
+    {
+      "@type": "LearningResource",
+      "name": "Who holds the decision?",
+      "url": "https://thehumanquestionjournal.com/academy/#case-02",
+      "learningResourceType": "Case study",
+      "timeRequired": "PT12M",
+      "about": "Editorial ethics"
+    },
+    {
+      "@type": "LearningResource",
+      "name": "Whose rhyme is it?",
+      "url": "https://thehumanquestionjournal.com/academy/#case-03",
+      "learningResourceType": "Case study",
+      "timeRequired": "PT12M",
+      "about": "Peer review"
+    },
+    {
+      "@type": "LearningResource",
+      "name": "Two years that change a claim",
+      "url": "https://thehumanquestionjournal.com/academy/#case-04",
+      "learningResourceType": "Case study",
+      "timeRequired": "PT12M",
+      "about": "Corrections"
+    },
+    {
+      "@type": "LearningResource",
+      "name": "Can you put the issue back?",
+      "url": "https://thehumanquestionjournal.com/academy/#case-05",
+      "learningResourceType": "Case study",
+      "timeRequired": "PT12M",
+      "about": "Digital preservation"
+    },
+    {
+      "@type": "LearningResource",
+      "name": "Who wrote the ballad?",
+      "url": "https://thehumanquestionjournal.com/academy/#case-06",
+      "learningResourceType": "Case study",
+      "timeRequired": "PT20M",
+      "about": "Final case"
+    },
+    {
+      "@type": "DigitalDocument",
+      "name": "The editor’s desk student workbook",
+      "url": "https://thehumanquestionjournal.com/resources/THQ_Academy_Student_Workbook.pdf",
+      "encodingFormat": "application/pdf",
+      "inLanguage": "en-GB",
+      "isAccessibleForFree": true
+    }
+  ]
+}
