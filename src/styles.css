@@ -371,10 +371,12 @@
   .reading-links a[rel~="external"] { color: var(--accent); }
   .reading-links a:is(:hover,:focus-visible) { color: var(--ink); text-decoration: underline .2em var(--orange); }
 }
-@media screen and (max-width: 64rem) {
+@media screen and (max-width: 76rem) {
   .site-header { flex-wrap: wrap; gap: .5rem 1rem; }
   .site-header nav { flex: 1 1 100%; order: 2; justify-content: flex-start; padding: 0; }
   .site-header .header-cta { display: inline-flex; font-size: .9rem; }
+}
+@media screen and (max-width: 64rem) {
   .hero { padding-inline: 6%; }
   .issue-preview { width: 90%; }
   .issue-opening { gap: 2.5rem; }
@@ -515,4 +517,44 @@
   .partners .partner-contact { padding: 0; color: black; }
   .partners .partner-contact > a { color: black; font-size: 1rem; }
   .partners section, .partner-row { break-inside: avoid; }
+}
+
+/* A short editorial exercise alongside the founding issue. */
+.editor-workshop {
+  margin-inline: auto; width: min(88%, 68.75rem); padding-block: clamp(2rem, 4vw, 3.5rem);
+  border-top: 2px solid var(--ink); display: grid; align-items: center;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 2rem 6%;
+}
+.editor-workshop h2 {
+  margin: .8rem 0 1rem; font: 400 clamp(2.2rem, 4vw, 3.35rem)/1.14 var(--headline, serif);
+  letter-spacing: 0; text-wrap: balance;
+}
+.editor-workshop p { max-width: 55ch; margin: 0 0 1rem; font: 1.08rem/1.55 var(--sans); }
+.editor-workshop .button { margin-top: .4rem; }
+.workshop-format { display: block; margin-top: .95rem; color: var(--muted); font-size: .93rem; }
+.workshop-case {
+  padding: clamp(1.2rem, 3vw, 2rem); color: var(--paper); background: var(--journal, var(--ink));
+  border: 2px solid var(--ink); box-shadow: 5px 5px var(--ink);
+}
+.workshop-case .eyebrow, .workshop-case summary { color: var(--lime, white); }
+.workshop-case > p {
+  font: italic 740 clamp(1.6rem, 2.6vw, 2.1rem)/1.22 var(--slant, serif);
+  letter-spacing: -.02em; margin: 1rem 0 1.35rem;
+}
+.workshop-case dl { margin: 0 0 .65rem; border-top: 1px solid; }
+.workshop-case dl div {
+  display: flex; justify-content: space-between; flex-wrap: wrap; gap: .25rem .8rem;
+  border-bottom: 1px solid; padding-block: .7rem;
+}
+.workshop-case dd { margin: 0; font-weight: 700; }
+.workshop-case summary { font-weight: 700; padding-block: .65rem; min-height: 44px; cursor: pointer; }
+.workshop-case summary:is(:hover,:focus-visible) { text-decoration: underline; text-underline-offset: .2rem; }
+.workshop-case summary:focus-visible { outline: 2px solid; outline-offset: 3px; }
+.workshop-case details p { margin: .5rem 0 0; font-size: 1rem; }
+@media (max-width: 48rem) {
+  .editor-workshop { grid-template-columns: minmax(0,1fr); }
+}
+@media print {
+  .editor-workshop { display: block; break-inside: avoid; }
+  .workshop-case { display: none; }
 }

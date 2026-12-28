@@ -10,12 +10,18 @@ let catalogueFailed = false;
 function showView(shouldFocus = false) {
   const requested = window.location.hash.slice(1);
   const view = views.has(requested) ? requested : 'journal';
+  const training = requested === 'training';
+  const current = training ? '#training' : '#' + view;
   document.querySelectorAll('[data-view]').forEach(section => { section.hidden = section.dataset.view !== view; });
   document.querySelectorAll('.site-header nav a').forEach(link => {
-    if (link.getAttribute('href') === '#' + view) link.setAttribute('aria-current', 'page');
+    if (link.getAttribute('href') === current) link.setAttribute('aria-current', training ? 'location' : 'page');
     else link.removeAttribute('aria-current');
   });
-  if (shouldFocus) {
+  if (training) {
+    // This anchor lives inside the journal view, which may have been hidden.
+    $('#training').scrollIntoView({ behavior: 'instant' });
+    if (shouldFocus) $('#training-title').focus({ preventScroll: true });
+  } else if (shouldFocus) {
     window.scrollTo({ top: 0, behavior: 'instant' });
     document.querySelector(`[data-view="${view}"] h1`)?.focus({ preventScroll: true });
   }

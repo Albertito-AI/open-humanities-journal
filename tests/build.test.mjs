@@ -513,3 +513,21 @@ test('the partnership invitation is discoverable from the issue and uses the con
   await writeFile(join(f.rootDir, 'content/journal.json'), JSON.stringify(journal));
   await assert.rejects(buildProject(f), /requires an editorial address/);
 });
+
+test('the student workshop is linked on the homepage and exports the public worksheet', async t => {
+  const f = await fixture(t);
+  const path = 'resources/THQ_Student_Editor_Workshop.pdf';
+  const worksheet = await readFile(new URL('../public/' + path, import.meta.url));
+  const homepage = await readFile(new URL('../src/index.html', import.meta.url), 'utf8');
+  const partners = await readFile(new URL('../src/partnerships.html', import.meta.url), 'utf8');
+  const nav = homepage.match(/<nav\b[^>]*>([\s\S]*?)<\/nav>/);
+  assert.ok(nav?.[1].includes('href="#training"'));
+  assert.ok(partners.includes('href="/#training"'));
+  const section = homepage.match(/<section id="training"[^>]*>([\s\S]*?)<\/section>/);
+  assert.ok(section?.[1].includes('href="/' + path + '" download'));
+  assert.equal(worksheet.subarray(0, 5).toString(), '%PDF-');
+  await mkdir(join(f.publicDir, 'resources'));
+  await writeFile(join(f.publicDir, path), worksheet);
+  const { outputDirectory } = await buildProject(f);
+  assert.deepEqual(await readFile(join(outputDirectory, path)), worksheet);
+});
