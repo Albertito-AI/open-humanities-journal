@@ -531,3 +531,41 @@ test('the student workshop is linked on the homepage and exports the public work
   const { outputDirectory } = await buildProject(f);
   assert.deepEqual(await readFile(join(outputDirectory, path)), worksheet);
 });
+
+test('the THQ publication record agrees with the journal, the founding articles and both image policies', async t => {
+  const f = await fixture(t);
+  const badge = 'brand/cc-by-nc-nd-4.0.png';
+  const image = 'https://assets.crossref.org/logo/member-badges/member-badge-member.svg';
+  const copy = async name => writeFile(join(f.rootDir, name), await readFile(new URL('../' + name, import.meta.url)));
+  await mkdir(join(f.publicDir, 'brand'));
+  for (const name of ['src/index.html', 'src/publication-record.html', 'content/journal.json', 'content/articles.json', 'content/issues.json', 'public/' + badge]) await copy(name);
+  const first = JSON.parse(await readFile(join(f.rootDir, 'content/issues.json'))).find(i => i.slug === '2026-number-1');
+  await writeFile(join(f.rootDir, 'content/issues.json'), JSON.stringify([first]));
+  await mkdir(join(f.publicDir, 'issues', first.slug), { recursive: true });
+  await writeFile(join(f.publicDir, first.pdf), '%PDF-1.4\nFixture only\n%%EOF');
+  await writeFile(join(f.publicDir, first.cover), 'Fixture cover');
+  const articles = JSON.parse(await readFile(join(f.rootDir, 'content/articles.json'))).filter(a => a.issueSlug === first.slug);
+  const saveArticles = () => writeFile(join(f.rootDir, 'content/articles.json'), JSON.stringify(articles));
+  await saveArticles();
+  for (const a of articles) await writeFile(join(f.publicDir, a.pdf), '%PDF-1.4\nFixture only\n%%EOF');
+  const { outputDirectory } = await buildProject(f);
+  const read = path => readFile(join(outputDirectory, path), 'utf8');
+  const home = await read('index.html');
+  assert.ok(home.includes('href="#record"') && home.includes('id="record"'));
+  assert.ok(home.includes('https://search.crossref.org/search/works?q=3100-3141&amp;from_ui=yes'));
+  assert.ok(home.includes(`<img src="${image}" width="200" height="200" alt="Crossref Member Badge">`));
+  for (const source of [home, await read('_headers')]) assert.ok(source.includes(`img-src 'self' data: ${image};`));
+  assert.ok(home.includes('National Library Board') && !/Similarity Check|Diamond Discovery Hub|nlb\.gov\.sg/i.test(home));
+  for (const path of ['index.html', 'issues/' + first.slug + '/index.html', ...articles.map(a => 'articles/' + a.slug + '/index.html')]) {
+    const html = await read(path);
+    assert.ok(html.includes(`href="https://creativecommons.org/licenses/by-nc-nd/4.0/"><img src="/${badge}"`), path);
+  }
+  articles[0].licence = 'CC-BY-4.0';
+  await saveArticles();
+  await assert.rejects(buildProject(f), /Review the THQ publication record/);
+  await rm(join(f.rootDir, 'src/publication-record.html'));
+  await buildProject(f);
+  for (const path of ['index.html', 'issues/' + first.slug + '/index.html', 'articles/' + articles[0].slug + '/index.html']) {
+    assert.ok(!(await read(path)).includes('src="/' + badge + '"'), path);
+  }
+});

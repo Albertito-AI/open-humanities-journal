@@ -7,20 +7,27 @@ let submissionEmail = null;
 let catalogueLoaded = false;
 let catalogueFailed = false;
 
+// Keep the membership statement and lookup available if the remote image fails.
+const memberBadge = $('.record-member img');
+if (memberBadge) {
+  memberBadge.addEventListener('error', () => { memberBadge.hidden = true; }, { once: true });
+  if (memberBadge.complete && !memberBadge.naturalWidth) memberBadge.hidden = true;
+}
+
 function showView(shouldFocus = false) {
   const requested = window.location.hash.slice(1);
   const view = views.has(requested) ? requested : 'journal';
-  const training = requested === 'training';
-  const current = training ? '#training' : '#' + view;
+  const anchor = requested === 'training' || requested === 'record' ? requested : null;
+  const current = anchor === 'training' ? '#training' : '#' + view;
   document.querySelectorAll('[data-view]').forEach(section => { section.hidden = section.dataset.view !== view; });
   document.querySelectorAll('.site-header nav a').forEach(link => {
-    if (link.getAttribute('href') === current) link.setAttribute('aria-current', training ? 'location' : 'page');
+    if (link.getAttribute('href') === current) link.setAttribute('aria-current', current === '#training' ? 'location' : 'page');
     else link.removeAttribute('aria-current');
   });
-  if (training) {
-    // This anchor lives inside the journal view, which may have been hidden.
-    $('#training').scrollIntoView({ behavior: 'instant' });
-    if (shouldFocus) $('#training-title').focus({ preventScroll: true });
+  if (anchor && document.getElementById(anchor)) {
+    // Both anchors live inside the journal view, which may have been hidden.
+    $('#' + anchor).scrollIntoView({ behavior: 'instant' });
+    if (shouldFocus) $('#' + anchor + '-title').focus({ preventScroll: true });
   } else if (shouldFocus) {
     window.scrollTo({ top: 0, behavior: 'instant' });
     document.querySelector(`[data-view="${view}"] h1`)?.focus({ preventScroll: true });
