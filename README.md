@@ -97,3 +97,7 @@ Each article landing page also provides a byte-identical copy of its approved PD
 ## Security checks
 
 See [SECURITY.md](SECURITY.md) and the [maintenance runbook](docs/SECURITY_RUNBOOK.md). Public journal documents are PDF-only. CI inspects PDFs and SVGs for active content, tests hostile inputs, and builds the site with strict Cloudflare response headers. Dependency proposals require review. Incoming manuscripts and review records remain private and are never uploaded to this public repository.
+
+## THQ Editorial Academy
+
+[The editor’s desk](https://thehumanquestionjournal.com/academy/) is a free course for student journals, library groups and literary societies by Albert Tan Sin Hon. Choose one twelve-minute exercise or allow ninety minutes for the full session. The [nine-page workbook](https://thehumanquestionjournal.com/resources/THQ_Academy_Student_Workbook.pdf) can be used offline. [Course metadata](https://thehumanquestionjournal.com/academy/course.jsonld) is separate from the journal’s article feed. The teaching text and workbook are distinct from the software licence.
