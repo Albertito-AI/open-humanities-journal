@@ -227,7 +227,9 @@ test('the call for papers links to existing author resources and retains homepag
   for (const match of cfp.matchAll(/(?:href|src)="(\/[^\"]*)"/g)) {
     const path = match[1];
     if (path === '/' || path === '/call-for-papers/' || path === '/styles.css') continue;
-    if (path === '/rss.xml') {
+    if (path === '/open-research/') {
+      await access(new URL('../src/open-research.html', import.meta.url));
+    } else if (path === '/rss.xml') {
       await access(join(generated.outputDirectory, 'rss.xml'));
     } else if (path.startsWith('/#')) {
       assert.ok(home.includes(`id="${path.slice(2)}" data-view="${path.slice(2)}"`), `Existing hash view: ${path}`);

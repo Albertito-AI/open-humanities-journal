@@ -1,0 +1,37 @@
+THQ SOURCE CHECKED    /    EDITORIAL PRACTICUM    /    1.0
+https://thehumanquestionjournal.com/source-checked/
+
+The question I want the source to answer
+
+Article title, DOI, printed page, PDF page and footnote
+
+PDF version and SHA-256 (see the evidence register)
+
+The narrowest proposition I think the author needs
+
+Source title, date, version, jurisdiction and stable URL
+
+Exact location (section, paragraph, table or page)
+
+The words that do the work, including any exception
+
+What I can defend from this passage
+
+What I cannot decide without another source
+
+My conclusion and reason
+[ ] Supported within these limits
+[ ] Needs qualification
+[ ] Conflicts with the passage
+[ ] Cannot verify from this copy
+
+What changed after comparing our two readings?
+
+Date, method and tools used
+
+For the handling editor, if referred
+Second reading, conflicts, evidence of correction, decision and date
+
+A completed worksheet is a teaching exercise. It gives no editorial authority.
+Use only public records. Do not include confidential manuscripts or personal
+details. Report problems at https://thehumanquestionjournal.com/updates/#report

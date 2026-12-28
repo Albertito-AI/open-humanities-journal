@@ -38,3 +38,17 @@ For a website mistake, restore or correct the relevant source and rebuild. Schol
 ## Maintenance
 
 Check the domain renewal, hosting account and published links periodically. Keep contact information and instructions accurate. The operator remains responsible for the domain, repository, mailbox and host account. Another maintainer should be able to rebuild the website using the README without access to this conversation.
+
+## Source Checked and evidence labels
+
+Open the article PDF and the primary source separately. Compare the exact claim with the relevant passage, exceptions, version and jurisdiction. Check the printed page and viewer page. Record a narrow conclusion and a concrete limitation. If evidence is insufficient, escalate it to the handling editor. A link that loads is insufficient.
+
+Each entry in `content/source-checks.json` binds one DOI and note to a PDF digest. The current template is for AI-assisted comparisons without a claim of human verification. For each new item, complete the public worksheet, test the permalink, and calculate the SHA-256 after checking the actual final PDF. Keep private particulars out of all public files. The build rejects mismatched PDF bytes, locators, dates, duplicate note keys, non-HTTPS links and extra fields. It cannot evaluate the truth of a finding or detect changes at a third-party URL. Re-read the passage on a reported discrepancy or version change. Do not update a digest merely to pass a build.
+
+Record material amendments or withdrawal with a date and reason on the updates page and link back to the check. Keep the old version identifiable. A material error in the underlying article goes through section 6 of the publication ethics policy. Never infer independent handling, peer review or a student’s participation from these checks.
+
+## Contributor disclosures
+
+Offer the optional contributions and open practices template with submissions. Obtain consent and agreed CRediT roles before publishing a statement. For a [Center for Open Science badge](https://www.cos.io/initiatives/badges), open the versioned files without a login, check the disclosure against the current badge criteria and record the editor’s dated decision. Use the official artwork with attribution and a link to the public disclosure on the contents and article pages only after a positive decision. For a plain materials link, test access and identify scope, version and licence. Preserve restrictions and participant privacy.
+
+A teaching companion should point to an actual exercise. A student practicum record needs a completed exercise, dated supervisor confirmation and permission before naming participants. Independent editorial review requires contemporaneous documentation of the independent decision, including conflict handling. Keep private evidence separate. Neither the corrections page nor the citation count is a Crossmark registration or a claim of participation in Similarity Check.

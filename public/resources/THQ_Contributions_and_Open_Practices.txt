@@ -1,0 +1,67 @@
+THE HUMAN QUESTION   /   CONTRIBUTIONS AND OPEN PRACTICES
+Optional statement for contributors   |   Version 1.0   |   28 December 2026
+https://thehumanquestionjournal.com/open-research/
+
+Paper title or manuscript reference
+Corresponding author
+Date and version
+
+1   WHO DID WHAT?
+
+Repeat for each contributor. Put names in a separate covering document during
+anonymous review. Obtain agreement from everyone you name.
+
+Name as it should appear
+CRediT role(s)
+Specific contribution in one sentence
+Permission to name this contributor and confirmation of roles, with date
+
+Choose any applicable roles, retaining the official spelling.
+
+Conceptualization                  Data curation
+Formal analysis                    Funding acquisition
+Investigation                      Methodology
+Project administration             Resources
+Software                           Supervision
+Validation                         Visualization
+Writing – original draft           Writing – review & editing
+
+Source and definitions   https://credit.niso.org/
+NISO, Contributor Role Taxonomy (CRediT), CC BY 4.0
+https://creativecommons.org/licenses/by/4.0/
+
+2   WHAT CAN A READER CHECK?
+
+Repeat for each relevant item. Delete fields that do not apply.
+Do not attach sensitive data or identify participants.
+
+Practice requested (Open Data / Open Materials / Preregistered / none)
+Public, permanent link and repository
+Version, date of deposit, reuse licence and files to open
+Which results, methods or teaching exercises do the files support?
+How could another researcher check them?
+Which items are excluded or restricted and why?
+What permissions cover public sharing and appropriate reuse?
+
+For data, identify the codebook, analysis instructions and files needed
+to reproduce every reported result. For materials, explain how to repeat
+the reported procedure. For preregistration, include the dated plan,
+date of data collection or access, date analysis began, other registrations,
+all deviations and where each planned outcome is reported in the paper.
+Distinguish exploratory work. Label later registrations accurately.
+
+3   PERMISSION AND ACCURACY
+
+I have checked that the links work without a login and that sharing is
+lawful and consistent with consent and confidentiality (where applicable).
+All contributors have approved their roles. The authors approve publication
+of the agreed statement and accept responsibility for its accuracy.
+
+Confirm only what is true. State any exception. Provide the name and date
+of the person confirming and a version of the statement suitable for publication.
+
+Email the completed text with your covering correspondence. No fee applies.
+The editors decide each badge separately. Sending this form earns no badge.
+
+Open Science Badges   Center for Open Science
+https://www.cos.io/initiatives/badges
