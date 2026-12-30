@@ -166,6 +166,21 @@ test('published home binds its navigation assets to their current bytes', async 
   assert.equal(await readFile(join(first.outputDirectory, next), 'utf8'), 'console.log("policies");');
 });
 
+test('screen contrast ships with the new stylesheet and preserves the previous fingerprint', async t => {
+  const f = await fixture(t);
+  const base = 'body{font-family:serif}';
+  const contrast = '@media screen{input::placeholder{color:#333}}';
+  await writeFile(join(f.rootDir, 'src/index.html'), '<link rel="stylesheet" href="/styles.css">');
+  await writeFile(join(f.rootDir, 'src/screen-contrast.css'), contrast);
+  const { outputDirectory } = await buildProject(f);
+  const cssName = value => 'styles.' + createHash('sha256').update(value).digest('hex').slice(0, 12) + '.css';
+  const contents = name => readFile(join(outputDirectory, name), 'utf8');
+  assert.equal(await contents(cssName(base)), base);
+  assert.equal(await contents(cssName(base + contrast)), base + contrast);
+  assert.equal(await contents('styles.css'), base + contrast);
+  assert.ok((await contents('index.html')).includes('href="/' + cssName(base + contrast) + '"'));
+});
+
 test('deployment includes strict browser headers and public document rules', async t => {
   const f = await fixture(t, true);
   await buildProject(f);

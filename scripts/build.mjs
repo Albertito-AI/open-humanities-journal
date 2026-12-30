@@ -439,6 +439,15 @@ export async function buildProject({ rootDir = process.cwd() } = {}) {
       if (!journal.submissionEmail) throw new Error('Partnership page requires an editorial address');
       partnerHtml = partnerHtml.replaceAll('{{EDITOR_EMAIL}}', () => escapeHtml(journal.submissionEmail));
     }
+    // Keep the original fingerprint available to readers with a cached page.
+    // Concatenate the screen rules here so the browser still makes one request.
+    const contrast = await optionalPage('screen-contrast.css');
+    if (contrast) {
+      const base = sources['styles.css'];
+      const hash = createHash('sha256').update(base).digest('hex').slice(0, 12);
+      await write(staging, 'styles.' + hash + '.css', base);
+      sources['styles.css'] = Buffer.concat([base, Buffer.from(contrast)]);
+    }
     for (const name of ['styles.css', 'main.js']) {
       const digest = createHash('sha256').update(sources[name]).digest('hex').slice(0, 12);
       const versioned = name.replace('.', `.${digest}.`);
