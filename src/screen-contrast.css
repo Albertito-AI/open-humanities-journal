@@ -1,0 +1,5 @@
+@media screen {
+  .scope-tags > span, .search-box input::placeholder,
+  .process-list > li > span, .checklist li::before,
+  .journal-form input::placeholder, .journal-form textarea::placeholder { color: var(--muted); }
+}
