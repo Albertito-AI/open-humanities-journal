@@ -475,6 +475,24 @@ test('reading list and agent guide credit each paper, with identical inline and 
   assert.ok((await read('_headers')).includes('/citations/*\n  Content-Type: application/ld+json; charset=utf-8\n  Content-Disposition: attachment'));
 });
 
+test('the Thai regulation link appears only on the relevant article page', async t => {
+  const f = await fixture(t, true);
+  const source = { ...article, doi: '10.84197/a5hveagkkj' };
+  await writeFile(join(f.rootDir, 'content/articles.json'), JSON.stringify([source]));
+  const { outputDirectory } = await buildProject(f);
+  const read = path => readFile(join(outputDirectory, path), 'utf8');
+  const html = await read('articles/human-institutions/index.html');
+  const link = 'https://reg.kpru.ac.th/th/data/rules/65033104.pdf#page=2';
+  assert.equal(html.split(link).length, 2);
+  assert.ok(html.includes('Page 51, footnote 13'));
+  assert.ok(html.includes('datetime="2026-12-30"'));
+  assert.ok(html.includes('clauses 5, 7 and 9'));
+  assert.ok(!html.includes('source-rg-280'));
+  for (const path of ['index.html', 'catalogue.json', 'articles/human-institutions.json', 'articles/human-institutions.ris', 'articles/human-institutions.bib']) {
+    assert.ok(!(await read(path)).includes(link), path);
+  }
+});
+
 test('a moved regulatory guide has a dated note only on the relevant landing page', async t => {
   const f = await fixture(t, true);
   const source = { ...article, doi: '10.84197/yrncmbjhfs' };
