@@ -6,6 +6,7 @@ child process so a malformed document cannot indefinitely block CI.
 """
 from pathlib import Path
 import argparse
+import os
 from hashlib import sha256
 from io import BytesIO
 import re
@@ -14,6 +15,7 @@ import subprocess
 import sys
 import xml.etree.ElementTree as ET
 from urllib.parse import urlsplit
+import pypdf
 from pypdf import PdfReader
 from pypdf.generic import (IndirectObject, DictionaryObject, ArrayObject,
                            ContentStream, NameObject, StreamObject)
@@ -78,8 +80,46 @@ def reviewed_provenance(reader, data):
     # traversing their children and applying all other active-content checks.
     return {id(names): '/EmbeddedFiles', id(spec): '/EF', id(stream): '/EmbeddedFile'}
 
+# Temporary input restriction for GHSA-rvrg-hgq3-7xhv. The public baseline
+# at 484c57906b29217745c6c19a23c1c5d23c71813b contains twenty PDF paths
+# and nineteen distinct byte sequences, including two identical style files.
+# A matching digest permits inspection. All content checks still apply.
+BASELINE_PDFS = frozenset({
+    ISSUE_SHA256,
+    '10cbe80b5e174c695d62a9921b5aad30d13fecdbf896ddad27faec01698926c0',  # THQ_2026_ed1_Article_1.pdf
+    'b8f98ccf2cf279197d04f3f108602479c584e9739942449bc0627260cc250685',  # THQ_2026_ed1_Article_2.pdf
+    '8a74ee08ce94fc773658bd39eef48d6a118d938461970779873dbdaca1eab734',  # THQ_2026_ed1_Article_3.pdf
+    'c8dd2528d291a897f68b502e16feced326cc980d5e92b7741e74149291f887ab',  # THQ_2026_ed1_Article_4_corrected_20261113.pdf
+    '194ed0bb2cfabd0ade1465ecbcfe3967abdf9411f5f3fba1a43684ed232049ca',  # THQ_2026_ed1_Article_5.pdf
+    '3beb92483b027d23149e384e57a0a68c0255b14d6f407dbe397d321fe36786af',  # THQ_Academy_Student_Workbook.pdf
+    'b03ceeb78fc8c48094f5af1450a6b60b049b007401b94c6a16d7c908df7204cb',  # THQ_Second_Issue_Call_for_Papers.pdf
+    'ea445c2b5e9673cd5befab5b63fd45281bb06c66eb59b888bd13d463d93fb72c',  # THQ_Student_Editor_Workshop.pdf
+    '2d36716cb86f5ff3d1e474ccf15c9f0cb170031d111c3fa00e3373a7e029e6d3',  # THQ_Vision_and_Funding_White_Paper.pdf
+    'a05d32e114848536c66a928bf4b1b040cab61afe56fcdb627ddfa8bcb6fe6d13',  # The_Human_Question_Access_Rights_and_Privacy_Policy.pdf
+    '7939aa70feb1394c9271e5992c41e2124dd6eb0df2938cdb8a43734ee065708e',  # The_Human_Question_Author_Declaration_and_Publication_Agreement.pdf
+    'e29144c03a7b66551025ab34e5168af93985b27e6ba8f891b308c3826d6b2eb9',  # The_Human_Question_Author_Instructions.pdf
+    '2c956fe79206305b12ddb07cca2387590c30454c549a3c6cfe09d4c51115d172',  # The_Human_Question_Editorial_Handbook.pdf
+    '612ebe19c4de171c985d85c2ee71855a84e6373e6472a5f1ec2e59d4ca161e78',  # The_Human_Question_Editorial_and_Peer_Review_Policy.pdf
+    '34a087a18ff7a801779b747cfa52b9591b490fff2ea44caa27a6781a2833b36c',  # The_Human_Question_House_Style_Preview.pdf
+    '3b523db2fd8f6f05247540ea41f5db72b79bf878eb85d8e37b5716323739ad04',  # The_Human_Question_Publication_Ethics_Policy.pdf
+    '90085a0ab9ce9c474fd5f5a7aa2ac3e87c9943fe01295da3852d07f27f135170',  # The_Human_Question_Publication_Style_Guide.pdf
+    '4ef357ff300efaefa1fea8de23b22731cec526c62116ba79829491278e10b15b',  # The_Human_Question_Reviewer_Guide_and_Report_Form.pdf
+})
+
+
 def audit_pdf(path):
-    data = path.read_bytes()
+    with path.open('rb') as source:
+        data = source.read(MAX_BYTES + 1)
+    if len(data) > MAX_BYTES:
+        raise ValueError('asset exceeds 100 MB')
+    digest = sha256(data).hexdigest()
+    if digest not in BASELINE_PDFS and digest != os.environ.get('THQ_TRUSTED_PDF_SHA256'):
+        raise ValueError('unapproved PDF refused before parsing, see the repository security guidance')
+    if pypdf.__version__ != '7.4.2':
+        raise ValueError('install the reviewed PDF audit requirement')
+    pypdf.overwrite_configuration(jbig2dec_binary=None)
+    if pypdf.get_configuration().jbig2dec_binary is not None:
+        raise ValueError('external decoder suppression could not be verified')
     reader = PdfReader(BytesIO(data), strict=True)
     if reader.is_encrypted:
         raise ValueError('encrypted PDFs cannot be inspected')
@@ -179,7 +219,7 @@ def audit_tree(root):
             if stat.S_ISDIR(mode):
                 pending.append(path)
             elif stat.S_ISREG(mode):
-                subprocess.run([sys.executable, __file__, '--single', '--', str(path)],
+                subprocess.run([sys.executable, '-I', __file__, '--single', '--', str(path)],
                                check=True, timeout=20, stdout=subprocess.DEVNULL)
                 count += 1
             else:
@@ -195,12 +235,16 @@ def main():
     parser.add_argument('--single', action='store_true')
     args = parser.parse_args()
     if args.single:
-        try:
+        if os.name == 'posix':
             import resource
-            resource.setrlimit(resource.RLIMIT_AS, (512 * 1024 * 1024, 512 * 1024 * 1024))
-            resource.setrlimit(resource.RLIMIT_CPU, (15, 15))
-        except ImportError:
-            pass  # CI uses Linux; other platforms retain the parent timeout.
+            for kind, maximum in ((resource.RLIMIT_AS, 512 * 1024**2),
+                                  (resource.RLIMIT_CPU, 15),
+                                  (resource.RLIMIT_CORE, 0)):
+                inherited = resource.getrlimit(kind)
+                cap = min([maximum, *(v for v in inherited if v != resource.RLIM_INFINITY)])
+                resource.setrlimit(kind, (cap, cap))
+                if resource.getrlimit(kind) != (cap, cap):
+                    raise ValueError('asset worker limits could not be verified')
         audit_file(args.path)
         return
     count = audit_tree(args.path)

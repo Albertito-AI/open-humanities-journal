@@ -96,6 +96,15 @@ Each article landing page also provides a byte-identical copy of its approved PD
 
 ## Security checks
 
+The PDF audit is temporarily restricted under [the upstream advisory](https://github.com/py-pdf/pypdf/security/advisories/GHSA-rvrg-hgq3-7xhv).
+It recognises the exact bytes of the 20 PDF paths at
+`484c57906b29217745c6c19a23c1c5d23c71813b` and still runs all content checks.
+A new or modified PDF stops the audit. For local testing only, supply the
+independently approved lowercase digest of one trusted fixture in
+`THQ_TRUSTED_PDF_SHA256`. Never approve a file solely because someone supplied
+it. Do not compute approvals from a pull request. Reassess the restriction
+after a verified patched release and regression testing.
+
 See [SECURITY.md](SECURITY.md) and the [maintenance runbook](docs/SECURITY_RUNBOOK.md). Public journal documents are PDF-only. CI inspects PDFs and SVGs for active content, tests hostile inputs, and builds the site with strict Cloudflare response headers. Dependency proposals require review. Incoming manuscripts and review records remain private and are never uploaded to this public repository.
 
 ## THQ Editorial Academy

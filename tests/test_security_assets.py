@@ -1,4 +1,6 @@
+from hashlib import sha256
 import importlib.util
+import os
 from pathlib import Path
 import tempfile
 import unittest
@@ -16,6 +18,9 @@ class PublicAssetSecurity(unittest.TestCase):
         self.tmp = tempfile.TemporaryDirectory()
         self.root = Path(self.tmp.name)
         self.addCleanup(self.tmp.cleanup)
+        trusted = patch.dict(os.environ, THQ_TRUSTED_PDF_SHA256='')
+        trusted.start()
+        self.addCleanup(trusted.stop)
 
     def pdf(self, modify=lambda w: None):
         writer = PdfWriter()
@@ -23,7 +28,16 @@ class PublicAssetSecurity(unittest.TestCase):
         modify(writer)
         path = self.root / 'paper.pdf'
         writer.write(path)
+        os.environ['THQ_TRUSTED_PDF_SHA256'] = sha256(path.read_bytes()).hexdigest()
         return path
+
+    def test_new_or_changed_bytes_are_rejected_before_parsing(self):
+        path = self.pdf()
+        path.write_bytes(path.read_bytes() + b'\n')
+        with patch.object(audit, 'PdfReader') as reader:
+            with self.assertRaisesRegex(ValueError, 'unapproved PDF'):
+                audit.audit_file(path)
+            reader.assert_not_called()
 
     def test_normal_pdf_is_accepted(self):
         audit.audit_file(self.pdf())
@@ -99,6 +113,11 @@ class PublicAssetSecurity(unittest.TestCase):
                  / 'THQ_2026_Number_1_Final_ISSN_3100-3141.pdf')
         changed = self.root / issue.name
         changed.write_bytes(issue.read_bytes() + b'\n')
+        with self.assertRaisesRegex(ValueError, 'unapproved PDF'):
+            audit.audit_file(changed)
+        # Re-run with the precise fixture approved to test the independent
+        # content-policy check for a tampered provenance record.
+        os.environ['THQ_TRUSTED_PDF_SHA256'] = sha256(changed.read_bytes()).hexdigest()
         with self.assertRaisesRegex(ValueError, 'active content|unsupported interactive'):
             audit.audit_file(changed)
 
