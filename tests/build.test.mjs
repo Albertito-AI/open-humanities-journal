@@ -166,6 +166,21 @@ test('published home binds its navigation assets to their current bytes', async 
   assert.equal(await readFile(join(first.outputDirectory, next), 'utf8'), 'console.log("policies");');
 });
 
+test('screen contrast ships with the new stylesheet and preserves the previous fingerprint', async t => {
+  const f = await fixture(t);
+  const base = 'body{font-family:serif}';
+  const contrast = '@media screen{input::placeholder{color:#333}}';
+  await writeFile(join(f.rootDir, 'src/index.html'), '<link rel="stylesheet" href="/styles.css">');
+  await writeFile(join(f.rootDir, 'src/screen-contrast.css'), contrast);
+  const { outputDirectory } = await buildProject(f);
+  const cssName = value => 'styles.' + createHash('sha256').update(value).digest('hex').slice(0, 12) + '.css';
+  const contents = name => readFile(join(outputDirectory, name), 'utf8');
+  assert.equal(await contents(cssName(base)), base);
+  assert.equal(await contents(cssName(base + contrast)), base + contrast);
+  assert.equal(await contents('styles.css'), base + contrast);
+  assert.ok((await contents('index.html')).includes('href="/' + cssName(base + contrast) + '"'));
+});
+
 test('deployment includes strict browser headers and public document rules', async t => {
   const f = await fixture(t, true);
   await buildProject(f);
@@ -473,6 +488,24 @@ test('reading list and agent guide credit each paper, with identical inline and 
   assert.ok(html.includes('href="/articles/human-institutions.json"'));
   assert.equal(await read('articles/human-institutions.json'), await read('citations/human-institutions.jsonld'));
   assert.ok((await read('_headers')).includes('/citations/*\n  Content-Type: application/ld+json; charset=utf-8\n  Content-Disposition: attachment'));
+});
+
+test('the Thai regulation link appears only on the relevant article page', async t => {
+  const f = await fixture(t, true);
+  const source = { ...article, doi: '10.84197/a5hveagkkj' };
+  await writeFile(join(f.rootDir, 'content/articles.json'), JSON.stringify([source]));
+  const { outputDirectory } = await buildProject(f);
+  const read = path => readFile(join(outputDirectory, path), 'utf8');
+  const html = await read('articles/human-institutions/index.html');
+  const link = 'https://reg.kpru.ac.th/th/data/rules/65033104.pdf#page=2';
+  assert.equal(html.split(link).length, 2);
+  assert.ok(html.includes('Page 51, footnote 13'));
+  assert.ok(html.includes('datetime="2026-12-30"'));
+  assert.ok(html.includes('clauses 5, 7 and 9'));
+  assert.ok(!html.includes('source-rg-280'));
+  for (const path of ['index.html', 'catalogue.json', 'articles/human-institutions.json', 'articles/human-institutions.ris', 'articles/human-institutions.bib']) {
+    assert.ok(!(await read(path)).includes(link), path);
+  }
 });
 
 test('a moved regulatory guide has a dated note only on the relevant landing page', async t => {

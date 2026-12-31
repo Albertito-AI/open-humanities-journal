@@ -235,6 +235,12 @@ function issnLine(journal) {
 // Dated editorial guidance on moved links belongs on the landing page only.
 // Never replace a historical citation with a later edition in the publication.
 function sourceNote(article) {
+  if (article.doi === '10.84197/a5hveagkkj') {
+    return `<aside class="article-correction" id="source-thai-qualification-standards" aria-label="Alternative source link">
+      <p><strong>Page 51, footnote 13 · Alternative link checked <time datetime="2026-12-30">30 December 2026</time></strong></p>
+      <p><a href="https://reg.kpru.ac.th/th/data/rules/65033104.pdf#page=2">Ministerial Regulation on Higher Education Qualification Standards B.E. 2565 (2022)</a>, clauses 5, 7 and 9. Kamphaeng Phet Rajabhat University hosts this copy of the Thai Royal Gazette (PDF in Thai, page 2).</p>
+    </aside>`;
+  }
   if (article.doi !== '10.84197/yrncmbjhfs') return '';
   return `<aside class="article-correction" id="source-rg-280" aria-label="Source link update">
     <p><strong>Source link update · <time datetime="2026-12-20">20 December 2026</time></strong></p>
@@ -432,6 +438,15 @@ export async function buildProject({ rootDir = process.cwd() } = {}) {
     if (partnerHtml !== null) {
       if (!journal.submissionEmail) throw new Error('Partnership page requires an editorial address');
       partnerHtml = partnerHtml.replaceAll('{{EDITOR_EMAIL}}', () => escapeHtml(journal.submissionEmail));
+    }
+    // Keep the original fingerprint available to readers with a cached page.
+    // Concatenate the screen rules here so the browser still makes one request.
+    const contrast = await optionalPage('screen-contrast.css');
+    if (contrast) {
+      const base = sources['styles.css'];
+      const hash = createHash('sha256').update(base).digest('hex').slice(0, 12);
+      await write(staging, 'styles.' + hash + '.css', base);
+      sources['styles.css'] = Buffer.concat([base, Buffer.from(contrast)]);
     }
     for (const name of ['styles.css', 'main.js']) {
       const digest = createHash('sha256').update(sources[name]).digest('hex').slice(0, 12);
