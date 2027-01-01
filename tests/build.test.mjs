@@ -1,3 +1,4 @@
+import { auditDiscovery } from '../scripts/audit-discovery.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { mkdtemp, mkdir, writeFile, readFile, rm, symlink, access } from 'node:fs/promises';
@@ -603,4 +604,46 @@ test('the THQ publication record agrees with the journal, the founding articles 
   for (const path of ['index.html', 'issues/' + first.slug + '/index.html', 'articles/' + articles[0].slug + '/index.html']) {
     assert.ok(!(await read(path)).includes('src="/' + badge + '"'), path);
   }
+});
+
+test('discovery checks each linked local PDF including the white paper, without fetching external links', async t => {
+  const f = await fixture(t);
+  const config = { ...journal, siteUrl: journal.intendedDomain, robotsIndex: true };
+  const resource = 'resources/THQ_Vision_and_Funding_White_Paper.pdf';
+  await writeFile(join(f.rootDir, 'content/journal.json'), JSON.stringify(config));
+  await writeFile(join(f.rootDir, 'src/index.html'),
+    `<head><link rel="canonical" href="${config.siteUrl}/"></head>
+     <a href="/${resource}#page=2">Proposal</a>
+     <a href="https://example.org/other.pdf">External reference</a>`);
+  const { outputDirectory } = await buildProject(f);
+  const pdf = join(outputDirectory, resource);
+  await assert.rejects(auditDiscovery(outputDirectory), /missing.*THQ_Vision/);
+  await mkdir(join(outputDirectory, 'resources'));
+  await writeFile(pdf, '<!doctype html>Not a PDF');
+  await assert.rejects(auditDiscovery(outputDirectory), /invalid.*THQ_Vision/);
+  await writeFile(pdf, '%PDF-1.4\nFixture only\n%%EOF');
+  assert.equal((await auditDiscovery(outputDirectory)).status, 'passed');
+});
+
+test('discovery rejects a wrong DOI, duplicate DOI or substituted article PDF despite a valid signature', async t => {
+  const f = await fixture(t, true);
+  const config = { ...journal, siteUrl: journal.intendedDomain, robotsIndex: true };
+  const doi = '10.1234/example';
+  await writeFile(join(f.rootDir, 'content/journal.json'), JSON.stringify(config));
+  await writeFile(join(f.rootDir, 'content/articles.json'), JSON.stringify([{...article, doi}]));
+  await writeFile(join(f.rootDir, 'src/index.html'), `<head><link rel="canonical" href="${config.siteUrl}/"></head>`);
+  const { outputDirectory } = await buildProject(f);
+  const dir = join(outputDirectory, 'articles', article.slug);
+  const path = join(dir, 'index.html');
+  const page = await readFile(path, 'utf8');
+  const tag = `<meta name="citation_doi" content="${doi}">`;
+  assert.ok(page.includes(tag));
+  assert.equal((await auditDiscovery(outputDirectory)).status, 'passed');
+  for (const change of ['', tag + tag, tag.replace(doi, '10.1234/other')]) {
+    await writeFile(path, page.replace(tag, change));
+    await assert.rejects(auditDiscovery(outputDirectory), /DOI metadata differs/);
+  }
+  await writeFile(path, page);
+  await writeFile(join(dir, 'human-institutions.pdf'), '%PDF-1.4\nAnother article\n%%EOF');
+  await assert.rejects(auditDiscovery(outputDirectory), /PDF copy differs/);
 });
