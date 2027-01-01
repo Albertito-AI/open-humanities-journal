@@ -1,6 +1,6 @@
 // Validate the actual public build before Cloudflare or CI can publish it.
 // Google indexing guidance: https://developers.google.com/search/docs/crawling-indexing
-import { readFile, readdir, stat } from 'node:fs/promises';
+import { readFile, readdir } from 'node:fs/promises';
 import { resolve, join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
@@ -38,6 +38,21 @@ export async function auditDiscovery(directory = resolve('dist')) {
   const locations = [...sitemap.matchAll(/<loc>([\s\S]*?)<\/loc>/g)].map(match => decode(match[1].trim()));
   const listed = new Set(locations);
   if (locations.length !== listed.size) fail('sitemap has duplicate URLs');
+  // Only inspect published files in the build. Never fetch a URL from page content.
+  const linkedPdfs = new Map();
+  async function readPdf(url, source) {
+    const path = decodeURIComponent(url.pathname);
+    if (url.origin !== origin || !path.startsWith('/') || /[\\\0]/.test(path) || !/\.pdf$/i.test(path) ||
+        path.split('/').some(segment => segment === '.' || segment === '..')) {
+      fail(`${source} has an invalid local PDF path: ${url.pathname}`);
+    }
+    const data = await readFile(join(directory, path)).catch(error => {
+      if (error.code === 'ENOENT') fail(`${source} links to a missing PDF: ${path}`);
+      throw error;
+    });
+    if (!data.subarray(0, 5).equals(Buffer.from('%PDF-'))) fail(`${source} links to an invalid PDF: ${path}`);
+    return data;
+  }
   const pages = new Map();
   for (const file of await htmlFiles(directory)) {
     const html = await readFile(join(directory, file), 'utf8');
@@ -47,8 +62,14 @@ export async function auditDiscovery(directory = resolve('dist')) {
     const metadata = tags(html, 'meta');
     if (metadata.some(tag => /^(robots|googlebot(?:-.*)?|bingbot)$/i.test(tag.name ?? '') && /(?:^|[\s,])(?:noindex|none)(?:$|[\s,])/i.test(tag.content ?? ''))) fail(`${file} prohibits indexing`);
     if (!listed.has(expected)) fail(`${file} is missing from the sitemap`);
+    for (const { href } of tags(html, 'a')) {
+      if (!href) continue;
+      const url = new URL(href, expected);
+      if (url.origin === origin && /\.pdf$/i.test(url.pathname)) linkedPdfs.set(url.pathname, file);
+    }
     pages.set(expected, { html, metadata });
   }
+  for (const [path, file] of linkedPdfs) await readPdf(new URL(path, origin), file);
   for (const location of listed) if (!pages.has(location)) fail(`sitemap URL has no canonical public HTML page: ${location}`);
   for (const article of articles) {
     const page = pages.get(article.url);
@@ -59,12 +80,17 @@ export async function auditDiscovery(directory = resolve('dist')) {
     if (values('citation_publication_date')[0] !== article.publishedDate.replaceAll('-', '/')) fail(`article publication date differs: ${article.slug}`);
     if (values('citation_abstract')[0] !== article.abstract) fail(`article abstract metadata differs: ${article.slug}`);
     if (!tags(page.html, 'link').some(tag => tag.rel === 'license' && tag.href === article.licenceUrl)) fail(`article licence differs: ${article.slug}`);
+    const dois = values('citation_doi');
+    if (article.doi ? dois.length !== 1 || dois[0] !== article.doi : dois.length !== 0) {
+      fail(`article DOI metadata differs: ${article.slug}`);
+    }
     const pdf = values('citation_pdf_url');
     if (pdf.length !== 1 || new URL('.', pdf[0]).href !== article.url) fail(`article PDF is outside its landing-page directory: ${article.slug}`);
     const pdfUrl = new URL(pdf[0]);
     if (pdfUrl.origin !== origin || pdfUrl.search || pdfUrl.hash) fail(`article PDF URL is not canonical: ${article.slug}`);
-    const path = join(directory, decodeURIComponent(pdfUrl.pathname));
-    if (!(await stat(path)).isFile() || !(await readFile(path)).subarray(0, 5).equals(Buffer.from('%PDF-'))) fail(`article PDF is missing or invalid: ${article.slug}`);
+    const copy = await readPdf(pdfUrl, article.slug);
+    const original = await readPdf(new URL(article.pdf, origin), article.slug);
+    if (!copy.equals(original)) fail(`article PDF copy differs from the catalogue file: ${article.slug}`);
   }
   const rss = await readFile(join(directory, 'rss.xml'), 'utf8');
   if ((rss.match(/<item>/g) ?? []).length !== articles.length) fail('RSS does not cover every published article');
